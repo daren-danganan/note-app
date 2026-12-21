@@ -12,10 +12,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "MarkdownFiles", dependencies: ["NoteCore"]),
-        .testTarget(name: "MarkdownFilesTests", dependencies: ["MarkdownFiles", "NoteCore"]),
-        .testTarget(
-            name: "MarkdownFilesPerformanceTests",
-            dependencies: ["MarkdownFiles", "NoteCore", .product(name: "NoteCoreTestSupport", package: "NoteCore")]
-        )
+        .testTarget(name: "MarkdownFilesTests", dependencies: ["MarkdownFiles", "NoteCore"])
     ]
 )

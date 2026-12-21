@@ -12,7 +12,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "Dictation", dependencies: ["NoteCore"]),
-        .testTarget(name: "DictationTests", dependencies: ["Dictation", "NoteCore"]),
-        .testTarget(name: "DictationPerformanceTests", dependencies: ["Dictation", "NoteCore"])
+        .testTarget(name: "DictationTests", dependencies: ["Dictation", "NoteCore"])
     ]
 )

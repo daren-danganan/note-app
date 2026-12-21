@@ -12,10 +12,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "Search", dependencies: ["NoteCore"]),
-        .testTarget(name: "SearchTests", dependencies: ["Search", "NoteCore"]),
-        .testTarget(
-            name: "SearchPerformanceTests",
-            dependencies: ["Search", "NoteCore", .product(name: "NoteCoreTestSupport", package: "NoteCore")]
-        )
+        .testTarget(name: "SearchTests", dependencies: ["Search", "NoteCore"])
     ]
 )

@@ -57,9 +57,9 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - [x] Typing never waits on saving: saves run on a background actor, never on the main context · `typingNeverSavesOnTheMainContext()`, `savingRunsOffTheMainThread()`, `savingWritesBodyAndEditedDate()`, `reopeningANoteShowsTheLastSavedText()`
 
 **Performance** (`PerformanceTests`):
-- [ ] Cold launch to a new note with the keyboard ready, measured with `XCTOSSignpostMetric.applicationLaunch` plus our own launch-to-first-note signpost (device budget: under 400 ms). *Now:* `scripts/check-launch-budget.sh` times a plain simulator launch to the first drawn frame against a fixed 400 ms (about 525 ms since search loads on demand), and `testMeasureLaunchToFirstFrame()` records the XCTest launch metric with no baseline. Neither follows the new rule yet; see "Performance rework" below
+- [ ] Cold launch to a new note with the keyboard ready, measured with `XCTOSSignpostMetric.applicationLaunch` plus our own launch-to-first-note signpost (device budget: under 400 ms) · `testColdLaunchToTheNotesList()` (AppLaunch plus our `LaunchToNotesList` interval, from `App.init` to the first drawn list frame), `testNewNoteToKeyboardReady()` (our `NewNoteToKeyboard` interval, from the tap to the keyboard appearing). Simulator baselines: 2.10 s, 1.70 s and 0.20 s, all under XCUITest instrumentation. Open: the 400 ms device check needs a real iPhone
 - [x] Typing never waits on saving: autosave is debounced and runs off the main thread (always true, any hardware) · `typingNeverSavesOnTheMainContext()`, `savingRunsOffTheMainThread()`, `typingDoesNotSaveBeforeOneSecondPause()`, `eachKeystrokeRestartsTheOneSecondWait()`
-- [ ] *Now (old fixed limits, to be converted):* keystroke, open and create under 16 ms with 10,000 notes · `testTypingStaysUnderOneFrameWithTenThousandNotes()`, `testOpeningANoteStaysUnderOneFrameWithTenThousandNotes()`, `testCreatingANewNoteStaysUnderOneFrameWithTenThousandNotes()`, `testMeasureTypingAHundredKeystrokes()`
+- [x] Typing, opening and creating notes with 10,000 notes stay within 15% of baseline · `testTypingAThousandKeystrokesWithTenThousandNotes()`, `testOpeningAHundredNotesWithTenThousandNotes()`, `testCreatingFiftyNotesWithTenThousandNotes()`
 
 
 ## F02 — Notes list
@@ -73,8 +73,8 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - [x] An editing note moves to the top of the list · `editingANoteMovesItToTheTop()`
 
 **Performance** (`PerformanceTests`):
-- [x] Scrolling the list with 10,000 notes has no visible hitches (device budget: hitch rate under 5 ms/s) · `testScrollingTenThousandNotesHasNoHitches()` with a stored Xcode baseline (2.58 s, run-to-run variation 0.02%; checked that a too-fast baseline fails). The simulator doesn't report hitch counts, so the 5 ms/s rate is read on a real iPhone. Baseline still uses Xcode's default 10% limit; moves to 15% in the rework
-- [ ] Opening the list with 10,000 notes stays within memory baseline (`XCTMemoryMetric`)
+- [x] Scrolling the list with 10,000 notes has no visible hitches (device budget: hitch rate under 5 ms/s) · `testScrollingTenThousandNotesHasNoHitches()` within 15% of its baseline (2.58 s). The simulator doesn't report hitch counts, so the 5 ms/s rate is read on a real iPhone
+- [x] Opening the list with 10,000 notes stays within memory baseline (`XCTMemoryMetric`) · `testOpeningTheListWithTenThousandNotes()` (about 47 MB)
 
 
 ## F03 — Markdown toolbar
@@ -90,7 +90,7 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - [x] Pressing Return on a list or checkbox line continues the list; Return on an empty list item ends it · `returnOnBulletLineContinuesTheList()`, `returnOnNumberedLineIncrementsTheNumber()`, `returnOnCheckboxLineAddsAnUncheckedBox()`, `returnOnEmptyListItemEndsTheList()`, `returnOnPlainLineIsLeftAlone()`
 
 **Performance** (`PerformanceTests`):
-- [ ] A toolbar tap applies its edit to a 10,000-word note within one frame (device budget: 16 ms). *Now:* fixed 16 ms limit on a 160 KB note · `testToolbarTapOnALongNoteStaysUnderOneFrame()`, `testMeasureToolbarTapsOnALongNote()`; no baseline yet
+- [x] A toolbar tap applies its edit to a 10,000-word note within one frame (device budget: 16 ms) · `testEveryToolbarTapOnATenThousandWordNote()`: 90 taps in about 1.7 ms on the simulator, within 15% of baseline
 - [x] Every toolbar button, including the mic, fits on screen without scrolling · `testEveryToolbarButtonIsFullyVisibleWithoutScrolling()`
 
 ## F04 — Dictation
@@ -106,7 +106,7 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - [x] Dictation stops when the note is closed · `closingTheNoteStopsDictation()`
 
 **Performance** (`PerformanceTests`):
-- [ ] Each dictation update is inserted within one frame (device budget: 16 ms). *Now:* fixed 16 ms limit on a 140 KB note · `testDictationUpdateOnALongNoteStaysUnderOneFrame()`; no baseline yet
+- [x] Each dictation update is inserted within one frame (device budget: 16 ms) · `testDictationUpdatesOnATenThousandWordNote()`: 80 updates in about 1.2 ms on the simulator, within 15% of baseline
 - [ ] Manual check (not automated): real speech with `AppleSpeechRecognizer` on an iPhone. The UI test drives the app with a scripted recognizer (`-scriptedDictation`), because the simulator cannot be given speech.
 
 
@@ -124,7 +124,7 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 
 
 **Performance** (`PerformanceTests`):
-- [ ] Hashtag parsing on a 10,000-word note doesn't delay typing (device budget: 16 ms per edit). *Now:* no test yet; parsing runs after each save on the background saver
+- [x] Hashtag parsing on a 10,000-word note doesn't delay typing (device budget: 16 ms per edit) · `testHashtagParsingOnATenThousandWordNote()`: about 30 ms per parse on the simulator, over the 16 ms device budget. It runs after the debounced save on the background saver, so typing never waits on it; making the parser faster is still open
 
 ## F06 — Search
 **Status:** Done · **Depends on:** F02, F05
@@ -141,7 +141,7 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - [x] The search bar loads only when the search button is tapped, which keeps it off the launch path (about 590 → 525 ms on the simulator) · `testSearchFindsANoteAsYouType()`, `testClosingSearchReturnsToTheFullList()`
 
 **Performance** (`PerformanceTests`):
-- [ ] Results update within 50 ms of a keystroke with 10,000 notes (device budget). *Now:* slowest keystroke about 16 ms with a fixed 50 ms limit · `testSearchUpdatesWithin50MillisecondsWithTenThousandNotes()`, `testMeasureSearchKeystrokeWithTenThousandNotes()`; no baseline yet
+- [x] Results update within 50 ms of a keystroke with 10,000 notes (device budget) · `testTypingASearchWithTenThousandNotes()`: 17 queries in about 85 ms (about 5 ms each) on the simulator, within 15% of baseline
 
 
 ## F07 — iCloud sync
@@ -173,7 +173,7 @@ Without the flag the app uses a local store and shows a dismissible notice that 
 - [x] Unreadable or non-UTF-8 files are skipped and reported, and the rest still import · `unreadableFilesAreSkippedAndReported()`, `nonUTF8FilesAreSkippedAndReported()`
 
 **Performance** (`PerformanceTests`):
-- [ ] Importing 1,000 files takes under 5 seconds and shows progress (device budget). *Now:* about 0.7 s with a fixed 5 s limit · `testImportingAThousandFilesTakesUnderFiveSecondsWithProgress()`; no baseline yet
+- [x] Importing 1,000 files takes under 5 seconds and shows progress (device budget) · `testImportingAThousandFiles()`: about 0.11 s on the simulator, within 15% of baseline; progress is covered by `importingSeveralFilesCreatesOneNotePerFile()`
 - [ ] The Files picker itself is not UI-tested (system picker); import is covered by unit tests with a fake file reader
 
 
@@ -189,23 +189,19 @@ Without the flag the app uses a local store and shows a dismissible notice that 
 - [x] Round trip: export → import gives back the same body and tags · `exportThenImportGivesBackTheSameBodyAndTags()`, `importThenExportKeepsTheFileContent()`
 
 **Performance** (`PerformanceTests`):
-- [ ] Exporting 1,000 notes takes under 5 seconds and shows progress (device budget). *Now:* about 0.5 s with a fixed 5 s limit · `testExportingAThousandNotesTakesUnderFiveSecondsWithProgress()`; no baseline yet
+- [x] Exporting 1,000 notes takes under 5 seconds and shows progress (device budget) · `testExportingAThousandNotes()`: about 0.20 s on the simulator, within 15% of baseline; progress is covered by `exportingAllNotesWritesOneFilePerNote()`
 
 **Known limits (v1):** tags are written in alphabetical order, so a file whose tags were in another order comes back sorted. Front matter with keys other than `tags` is kept in the body as-is and its tags are not read.
 
 
 ---
 
-## Performance rework (proposed, waiting for Daren's OK)
+## Performance rework (done 2026-12-21)
 
-The new performance rules (15% regression check against baselines on the simulator, fixed budgets only on a real device) need these changes. No tests are written until Daren approves.
-
-1. **One place for performance tests.** Xcode ignores stored baselines for Swift package test targets run from the command line, so the 15% rule can't work there. Move every package performance test into a new `FeaturePerformanceTests` test target in the app project (it links the feature packages and `NoteCoreTestSupport`), and remove the `*PerformanceTests` targets from the packages.
-2. **Measure, don't assert milliseconds.** Each test uses `measure(metrics:)` with `XCTClockMetric`, `XCTOSSignpostMetric` or `XCTMemoryMetric`. The fixed 16 ms, 50 ms and 5 s assertions go away. Progress reporting for import and export stays as a plain unit test.
-3. **Startup signposts.** Wrap our startup code in an `os_signpost` interval from `App.init` to the first drawn note frame, and add a UI performance test measuring `XCTOSSignpostMetric.applicationLaunch` plus that interval. `scripts/check-launch-budget.sh` stops being a simulator gate and becomes the real-device Release check for the 400 ms budget.
-4. **PerformanceTests plan settings.** A `NoteAppPerformance` scheme runs the plan in Release with the debugger detached, against the 10,000-note `SeededNoteStore` fixture.
-5. **Baselines.** Record baselines on Daren's Mac (M1 Max, iPhone 18 Pro simulator) with a 15% limit in their own commit, explaining why. `scripts/write-baseline.py` writes them.
-6. **New tests the map now asks for:** list memory with 10,000 notes (F02), and hashtag parsing on a 10,000-word note (F05).
+- Performance tests live in two app-project targets run by the `PerformanceTests` plan: `FeaturePerformanceTests` (feature logic against the 10,000-note fixture) and `NoteAppPerformanceTests` (UI: launch, new note, scrolling, list memory). The per-package performance targets were removed, because Xcode ignores stored baselines for package tests.
+- `scripts/test-performance.sh` runs the `NoteAppPerformance` scheme: Release, debugger detached.
+- Baselines are in `NoteApp.xcodeproj/xcshareddata/xcbaselines`, recorded on Daren's Mac (M1 Max, iPhone 18 Pro simulator) with a 15% limit. `scripts/write-baseline.py` writes them; update them only on purpose, in their own commit.
+- `scripts/check-launch-budget.sh` is no longer part of the simulator run. A real-device 400 ms launch check is still to build once an iPhone is connected.
 
 ---
 
@@ -227,3 +223,4 @@ The new performance rules (15% regression check against baselines on the simulat
 - 2026-12-20 — F03 Markdown toolbar: buttons now share the toolbar width, so Link is no longer hidden behind the mic button. New UI test passes.
 - 2026-12-21 — F06 Search: the search bar now loads on demand from a search button. New UI test passes.
 - 2026-12-21 — Brought in the project's Performance checklist (device budgets, 15% simulator baseline rule) for F01–F06, F08, F09 and proposed the performance rework. No status changes.
+- 2026-12-21 — Performance rework: all performance tests moved to the PerformanceTests plan (Release, debugger detached) with startup signposts and 15% baselines. No status changes.

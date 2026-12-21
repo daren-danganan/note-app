@@ -14,6 +14,13 @@
         "identifier": "AA0000000000000000000503",
         "name": "NoteAppPerformanceTests"
       }
+    },
+    {
+      "target": {
+        "containerPath": "container:NoteApp.xcodeproj",
+        "identifier": "AA0000000000000000000504",
+        "name": "FeaturePerformanceTests"
+      }
     }
   ],
   "version": 1

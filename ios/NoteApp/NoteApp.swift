@@ -18,6 +18,7 @@ struct NoteApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        StartupSignposts.beginLaunch()
         let (container, syncMode) = AppContainer.make(arguments: ProcessInfo.processInfo.arguments)
         self.container = container
         self.syncMode = syncMode

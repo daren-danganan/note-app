@@ -53,8 +53,9 @@ struct RootView: View {
                 }
                 .navigationTitle("Notes")
                 .onAppear {
-                    if reportsLaunchTime {
-                        DispatchQueue.main.async {
+                    DispatchQueue.main.async {
+                        StartupSignposts.notesListDrewFirstFrame()
+                        if reportsLaunchTime {
                             print("LAUNCH_MS", LaunchTimer.millisecondsSinceProcessStart() ?? -1)
                         }
                     }
@@ -172,6 +173,7 @@ struct RootView: View {
     }
 
     private func createNote() {
+        StartupSignposts.beginNewNote()
         editor.createNewNote()
         path.append(.editor)
     }

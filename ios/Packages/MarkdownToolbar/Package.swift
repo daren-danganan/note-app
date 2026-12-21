@@ -12,7 +12,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "MarkdownToolbar", dependencies: ["NoteCore"]),
-        .testTarget(name: "MarkdownToolbarTests", dependencies: ["MarkdownToolbar", "NoteCore"]),
-        .testTarget(name: "MarkdownToolbarPerformanceTests", dependencies: ["MarkdownToolbar", "NoteCore"])
+        .testTarget(name: "MarkdownToolbarTests", dependencies: ["MarkdownToolbar", "NoteCore"])
     ]
 )
