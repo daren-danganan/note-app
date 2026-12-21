@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		AA0000000000000000000101 /* NoteCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000301 /* NoteCore */; };
 		AA0000000000000000000102 /* NoteEditor in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000302 /* NoteEditor */; };
+		AA0000000000000000000103 /* NotesList in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000303 /* NotesList */; };
+		AA0000000000000000000104 /* NoteCoreTestSupport in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000304 /* NoteCoreTestSupport */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -66,6 +68,8 @@
 			files = (
 				AA0000000000000000000101 /* NoteCore in Frameworks */,
 				AA0000000000000000000102 /* NoteEditor in Frameworks */,
+				AA0000000000000000000103 /* NotesList in Frameworks */,
+				AA0000000000000000000104 /* NoteCoreTestSupport in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -144,6 +148,8 @@
 			packageProductDependencies = (
 				AA0000000000000000000301 /* NoteCore */,
 				AA0000000000000000000302 /* NoteEditor */,
+				AA0000000000000000000303 /* NotesList */,
+				AA0000000000000000000304 /* NoteCoreTestSupport */,
 			);
 			productName = NoteApp;
 			productReference = AA0000000000000000000601 /* NoteApp.app */;
@@ -207,6 +213,7 @@
 			packageReferences = (
 				AA0000000000000000001301 /* XCLocalSwiftPackageReference "Packages/NoteCore" */,
 				AA0000000000000000001302 /* XCLocalSwiftPackageReference "Packages/NoteEditor" */,
+				AA0000000000000000001303 /* XCLocalSwiftPackageReference "Packages/NotesList" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AA0000000000000000000902 /* Products */;
@@ -463,6 +470,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/NoteEditor;
 		};
+		AA0000000000000000001303 /* XCLocalSwiftPackageReference "Packages/NotesList" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/NotesList;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -473,6 +484,14 @@
 		AA0000000000000000000302 /* NoteEditor */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = NoteEditor;
+		};
+		AA0000000000000000000303 /* NotesList */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotesList;
+		};
+		AA0000000000000000000304 /* NoteCoreTestSupport */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NoteCoreTestSupport;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

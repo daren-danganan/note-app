@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import NoteCore
+import NoteCoreTestSupport
 
 enum AppContainer {
     static func make(arguments: [String]) -> ModelContainer {
@@ -10,10 +11,23 @@ enum AppContainer {
         }
         let configuration = ModelConfiguration(url: url, cloudKitDatabase: .none)
         do {
-            return try ModelContainer(for: Schema(NoteStore.models), configurations: configuration)
+            let container = try ModelContainer(for: Schema(NoteStore.models), configurations: configuration)
+            if let count = seedCount(in: arguments) {
+                try MainActor.assumeIsolated {
+                    try SeededNoteStore.seed(into: container.mainContext, noteCount: count)
+                }
+            }
+            return container
         } catch {
             fatalError("Could not open the note store: \(error)")
         }
+    }
+
+    private static func seedCount(in arguments: [String]) -> Int? {
+        guard let index = arguments.firstIndex(of: "-seedNotes"), arguments.indices.contains(index + 1) else {
+            return nil
+        }
+        return Int(arguments[index + 1])
     }
 
     private static func storeURL(isUITesting: Bool) -> URL {

@@ -8,7 +8,11 @@ public enum SeededNoteStore {
 
     public static func make(noteCount: Int = standardNoteCount) throws -> ModelContainer {
         let container = try NoteStore.makeInMemoryContainer()
-        let context = container.mainContext
+        try seed(into: container.mainContext, noteCount: noteCount)
+        return container
+    }
+
+    public static func seed(into context: ModelContext, noteCount: Int = standardNoteCount) throws {
         let tags = tagNames.map { Tag(name: $0) }
         tags.forEach { context.insert($0) }
         let start = Date(timeIntervalSince1970: 1_700_000_000)
@@ -18,7 +22,6 @@ public enum SeededNoteStore {
             context.insert(note)
         }
         try context.save()
-        return container
     }
 
     static func body(for index: Int) -> String {

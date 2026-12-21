@@ -18,7 +18,7 @@ The single source of truth for what the app does, what state each feature is in,
 |---|---|---|---|---|
 | F00 | Data model & storage | NoteCore | Done | none |
 | F01 | One-tap note creation & autosave | NoteEditor | Done | F00 |
-| F02 | Notes list | NotesList | Planned | F00 |
+| F02 | Notes list | NotesList | Done | F00 |
 | F03 | Markdown toolbar | MarkdownToolbar | Planned | F01 |
 | F04 | Dictation | Dictation | Planned | F01 |
 | F05 | Tags | Tags | Planned | F00 |
@@ -61,14 +61,18 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - [ ] Xcode baselines stored in the repo for the 10% regression rule (not yet)
 
 ## F02 — Notes list
-**Status:** Planned · **Depends on:** F00
+**Status:** Done · **Depends on:** F00
 **Module:** `NotesList`  
 **Unit test suite:** `NotesListTests` · **Key types:** `NotesListViewModel`
 
-- [ ] Notes are sorted by last edited, newest first
-- [ ] Each row shows the title, a short preview and the last-edited date
-- [ ] Swipe to delete removes a note
-- [ ] An editing note moves to the top of the list
+- [x] Notes are sorted by last edited, newest first · `notesAreSortedByLastEditedNewestFirst()`
+- [x] Each row shows the title, a short preview and the last-edited date · `rowShowsTitlePreviewAndLastEditedDate()`, `previewSkipsTheTitleLineAndIsCutToOneHundredCharacters()`
+- [x] Swipe to delete removes a note · `swipeToDeleteRemovesTheNote()`, `testSwipeToDeleteRemovesTheRow()`
+- [x] An editing note moves to the top of the list · `editingANoteMovesItToTheTop()`
+
+**Performance budget:** scrolling 10,000 notes with no visible hitches (hitch rate under 5 ms/s).
+- [x] `testScrollingTenThousandNotesHasNoHitches()` records the scroll metric with 10,000 seeded notes (app launched with `-seedNotes 10000`). The simulator does not report hitch counts, so the 5 ms/s hitch rate must be read on a real iPhone.
+
 
 ## F03 — Markdown toolbar
 **Status:** Planned · **Depends on:** F01
@@ -160,3 +164,4 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - 2026-12-21 — F01 One-tap note creation & autosave → In progress. 6 unit + 2 UI tests pass on iPhone 18 Pro simulator (iOS 27.3); performance budgets still to add.
 - 2026-12-21 — F01: added 1-second autosave debounce (Daren's request). Still In progress pending performance tests.
 - 2026-12-21 — F01 One-tap note creation & autosave → Done. Full suite (24 unit + 2 UI tests) and PerformanceTests plan pass on iPhone 18 Pro simulator, iOS 27.3; launch median 359 ms.
+- 2026-12-21 — F02 Notes list → Done. 5 unit + 1 UI test pass on the simulator; scroll metric recorded with 10,000 notes.

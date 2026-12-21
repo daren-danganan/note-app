@@ -2,20 +2,19 @@ import SwiftUI
 import SwiftData
 import NoteCore
 import NoteEditor
+import NotesList
 
 struct RootView: View {
     @Bindable var editor: NoteEditorViewModel
-    @Query(sort: \Note.lastEditedAt, order: .reverse) private var notes: [Note]
+    let list: NotesListViewModel
     @State private var isEditing = false
     private let reportsLaunchTime = ProcessInfo.processInfo.arguments.contains("-reportLaunchTime")
 
     var body: some View {
         NavigationStack {
-            List(notes) { note in
-                Button(note.title) {
-                    editor.open(note)
-                    isEditing = true
-                }
+            NotesListView(list: list) { note in
+                editor.open(note)
+                isEditing = true
             }
             .navigationTitle("Notes")
             .onAppear {
