@@ -22,7 +22,7 @@ The single source of truth for what the app does, what state each feature is in,
 | F03 | Markdown toolbar | MarkdownToolbar | Done | F01 |
 | F04 | Dictation | Dictation | Planned | F01 |
 | F05 | Tags | Tags | Done | F00 |
-| F06 | Search | Search | Planned | F02, F05 |
+| F06 | Search | Search | Done | F02, F05 |
 | F07 | iCloud sync | Sync | Planned | F00, F05 |
 | F08 | Markdown import | MarkdownFiles | Planned | F00, F05 |
 | F09 | Markdown export | MarkdownFiles | Planned | F00, F05 |
@@ -116,17 +116,21 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 
 
 ## F06 — Search
-**Status:** Planned · **Depends on:** F02, F05
+**Status:** Done · **Depends on:** F02, F05
 **Module:** `Search`  
 **Unit test suite:** `SearchTests` · **Key types:** `NoteSearcher`, `SearchQuery`
 
-- [ ] Search matches titles, body text and tags
-- [ ] Matching ignores case and accents ("cafe" finds "Café")
-- [ ] Results update as you type
-- [ ] The matching text is highlighted in results
-- [ ] Choosing tag filters narrows results to notes with all the chosen tags
-- [ ] Text search and tag filters work together
-- [ ] Title matches rank above body-only matches, then results sort by last edited
+- [x] Search matches titles, body text and tags · `searchMatchesTitles()`, `searchMatchesBodyText()`, `searchMatchesTags()`, `everyWordInTheQueryMustMatch()`
+- [x] Matching ignores case and accents ("cafe" finds "Café") · `matchingIgnoresCaseAndAccents()`
+- [x] Results update as you type · `resultsUpdateAsYouType()`, `testSearchFindsANoteAsYouType()`
+- [x] The matching text is highlighted in results · `matchingTextIsHighlightedInTitleAndSnippet()`
+- [x] Choosing tag filters narrows results to notes with all the chosen tags · `tagFiltersNarrowToNotesWithAllChosenTags()`
+- [x] Text search and tag filters work together · `textSearchAndTagFiltersWorkTogether()`, `testSearchFindsANoteAsYouType()`
+- [x] Title matches rank above body-only matches, then results sort by last edited · `titleMatchesRankAboveBodyOnlyMatchesThenByLastEdited()`
+
+**Performance budget:** results update within 50 ms of a keystroke with 10,000 notes.
+- [x] Slowest keystroke about 16 ms with 10,000 notes (debug build) · `testSearchUpdatesWithin50MillisecondsWithTenThousandNotes()`, `testMeasureSearchKeystrokeWithTenThousandNotes()`. The test failed first at 1.1 s; fixed by highlighting only the top 100 results, byte-level matching and a pre-sorted index.
+
 
 ## F07 — iCloud sync
 **Status:** Planned · **Depends on:** F00, F05
@@ -172,3 +176,4 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - 2026-12-21 — F02 Notes list → Done. 5 unit + 1 UI test pass on the simulator; scroll metric recorded with 10,000 notes.
 - 2026-12-21 — F05 Tags → Done. 12 tag tests, 1 saver hook test and 1 UI test pass on the simulator.
 - 2026-12-21 — F03 Markdown toolbar → Done. 14 inserter tests, 1 editor test, 1 UI test and 2 performance tests pass on the simulator.
+- 2026-12-21 — F06 Search → Done. 10 search tests, 1 UI test and 2 performance tests pass on the simulator.
