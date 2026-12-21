@@ -12,6 +12,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		AA0000000000000000000402 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000501;
+			remoteInfo = NoteApp;
+		};
 		AA0000000000000000000401 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = AA0000000000000000000001 /* Project object */;
@@ -22,11 +29,17 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		AA0000000000000000000603 /* NoteAppPerformanceTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NoteAppPerformanceTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000601 /* NoteApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NoteApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000602 /* NoteAppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NoteAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		AA0000000000000000000703 /* NoteAppPerformanceTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = NoteAppPerformanceTests;
+			sourceTree = "<group>";
+		};
 		AA0000000000000000000701 /* NoteApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = NoteApp;
@@ -40,6 +53,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		AA0000000000000000000803 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AA0000000000000000000801 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -64,6 +84,7 @@
 			children = (
 				AA0000000000000000000701 /* NoteApp */,
 				AA0000000000000000000702 /* NoteAppUITests */,
+				AA0000000000000000000703 /* NoteAppPerformanceTests */,
 				AA0000000000000000000902 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -73,6 +94,7 @@
 			children = (
 				AA0000000000000000000601 /* NoteApp.app */,
 				AA0000000000000000000602 /* NoteAppUITests.xctest */,
+				AA0000000000000000000603 /* NoteAppPerformanceTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -80,6 +102,29 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		AA0000000000000000000503 /* NoteAppPerformanceTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0000000000000000001104 /* Build configuration list for PBXNativeTarget "NoteAppPerformanceTests" */;
+			buildPhases = (
+				AA0000000000000000001005 /* Sources */,
+				AA0000000000000000000803 /* Frameworks */,
+				AA0000000000000000001006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA0000000000000000001202 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AA0000000000000000000703 /* NoteAppPerformanceTests */,
+			);
+			name = NoteAppPerformanceTests;
+			packageProductDependencies = (
+			);
+			productName = NoteAppPerformanceTests;
+			productReference = AA0000000000000000000603 /* NoteAppPerformanceTests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		AA0000000000000000000501 /* NoteApp */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = AA0000000000000000001102 /* Build configuration list for PBXNativeTarget "NoteApp" */;
@@ -144,6 +189,10 @@
 						CreatedOnToolsVersion = 27.3;
 						TestTargetID = AA0000000000000000000501;
 					};
+					AA0000000000000000000503 = {
+						CreatedOnToolsVersion = 27.3;
+						TestTargetID = AA0000000000000000000501;
+					};
 				};
 			};
 			buildConfigurationList = AA0000000000000000001101 /* Build configuration list for PBXProject "NoteApp" */;
@@ -166,11 +215,19 @@
 			targets = (
 				AA0000000000000000000501 /* NoteApp */,
 				AA0000000000000000000502 /* NoteAppUITests */,
+				AA0000000000000000000503 /* NoteAppPerformanceTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		AA0000000000000000001006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AA0000000000000000001003 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -188,6 +245,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		AA0000000000000000001005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AA0000000000000000001001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -205,6 +269,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		AA0000000000000000001202 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000000501 /* NoteApp */;
+			targetProxy = AA0000000000000000000402 /* PBXContainerItemProxy */;
+		};
 		AA0000000000000000001201 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = AA0000000000000000000501 /* NoteApp */;
@@ -213,6 +282,34 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		AA0000000000000000001407 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.darendanganan.NoteAppPerformanceTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = NoteApp;
+			};
+			name = Debug;
+		};
+		AA0000000000000000001408 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.darendanganan.NoteAppPerformanceTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = NoteApp;
+			};
+			name = Release;
+		};
 		AA0000000000000000001401 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -319,6 +416,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		AA0000000000000000001104 /* Build configuration list for PBXNativeTarget "NoteAppPerformanceTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000000000000000001407 /* Debug */,
+				AA0000000000000000001408 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		AA0000000000000000001101 /* Build configuration list for PBXProject "NoteApp" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

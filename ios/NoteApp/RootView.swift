@@ -7,6 +7,7 @@ struct RootView: View {
     @Bindable var editor: NoteEditorViewModel
     @Query(sort: \Note.lastEditedAt, order: .reverse) private var notes: [Note]
     @State private var isEditing = false
+    private let reportsLaunchTime = ProcessInfo.processInfo.arguments.contains("-reportLaunchTime")
 
     var body: some View {
         NavigationStack {
@@ -17,6 +18,11 @@ struct RootView: View {
                 }
             }
             .navigationTitle("Notes")
+            .onAppear {
+                if reportsLaunchTime {
+                    print("LAUNCH_MS", LaunchTimer.millisecondsSinceProcessStart() ?? -1)
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {

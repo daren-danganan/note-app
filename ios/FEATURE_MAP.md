@@ -17,7 +17,7 @@ The single source of truth for what the app does, what state each feature is in,
 | ID | Feature | Module | Status | Depends on |
 |---|---|---|---|---|
 | F00 | Data model & storage | NoteCore | Done | none |
-| F01 | One-tap note creation & autosave | NoteEditor | In progress | F00 |
+| F01 | One-tap note creation & autosave | NoteEditor | Done | F00 |
 | F02 | Notes list | NotesList | Planned | F00 |
 | F03 | Markdown toolbar | MarkdownToolbar | Planned | F01 |
 | F04 | Dictation | Dictation | Planned | F01 |
@@ -44,7 +44,7 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - [x] Tests use an in-memory store with `cloudKitDatabase: .none` · `inMemoryStoreDoesNotUseCloudKit()`
 
 ## F01 — One-tap note creation & autosave
-**Status:** In progress · **Depends on:** F00
+**Status:** Done · **Depends on:** F00
 **Module:** `NoteEditor`  
 **Unit test suite:** `NoteEditorTests` · **UI test:** `NoteCreationUITests` · **Key types:** `NoteEditorViewModel`
 
@@ -53,6 +53,12 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - [x] Typing saves automatically, with no save button · `typingSavesTheNoteWithoutASaveAction()`, `testTypedTextIsStillThereAfterRelaunch()`
 - [x] Leaving a note that is still empty deletes it · `leavingAnEmptyNoteDeletesIt()`, `leavingANoteWithOnlyWhitespaceDeletesIt()`, `leavingANoteWithTextKeepsIt()`
 - [x] Autosave waits until 1 second after the last keystroke; leaving the note or backgrounding the app saves at once · `autosaveWaitsForOneSecondWithoutTyping()`, `typingDoesNotSaveBeforeOneSecondPause()`, `eachKeystrokeRestartsTheOneSecondWait()`, `flushingWritesPendingTextImmediately()`, `testTypedTextIsStillThereAfterRelaunch()`
+- [x] Typing never waits on saving: saves run on a background actor, never on the main context · `typingNeverSavesOnTheMainContext()`, `savingRunsOffTheMainThread()`, `savingWritesBodyAndEditedDate()`, `reopeningANoteShowsTheLastSavedText()`
+
+**Performance budget:** cold launch to the first screen under 400 ms; a keystroke, opening a note and creating a note each under 16 ms with 10,000 notes.
+- [x] Cold launch median 359 ms on iPhone 18 Pro simulator (Release) · `scripts/check-launch-budget.sh` (XCUITest's own instrumentation adds ~1.5 s, so the budget is checked with a plain simulator launch; `testMeasureLaunchToFirstFrame()` records the XCTest launch metric)
+- [x] Keystroke, open and create under one frame with 10,000 notes · `testTypingStaysUnderOneFrameWithTenThousandNotes()`, `testOpeningANoteStaysUnderOneFrameWithTenThousandNotes()`, `testCreatingANewNoteStaysUnderOneFrameWithTenThousandNotes()`, `testMeasureTypingAHundredKeystrokes()`
+- [ ] Xcode baselines stored in the repo for the 10% regression rule (not yet)
 
 ## F02 — Notes list
 **Status:** Planned · **Depends on:** F00
@@ -153,3 +159,4 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - 2026-12-21 — F00 Data model & storage → Done. 10/10 NoteCore tests pass (`ios/scripts/test-all.sh`, macOS host; iOS simulator run to follow once the runtime is installed).
 - 2026-12-21 — F01 One-tap note creation & autosave → In progress. 6 unit + 2 UI tests pass on iPhone 18 Pro simulator (iOS 27.3); performance budgets still to add.
 - 2026-12-21 — F01: added 1-second autosave debounce (Daren's request). Still In progress pending performance tests.
+- 2026-12-21 — F01 One-tap note creation & autosave → Done. Full suite (24 unit + 2 UI tests) and PerformanceTests plan pass on iPhone 18 Pro simulator, iOS 27.3; launch median 359 ms.

@@ -1,0 +1,20 @@
+{
+  "configurations": [
+    {
+      "id": "5A6B7C8D-9E0F-4123-8456-789ABCDEF012",
+      "name": "Default",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {},
+  "testTargets": [
+    {
+      "target": {
+        "containerPath": "container:NoteApp.xcodeproj",
+        "identifier": "AA0000000000000000000503",
+        "name": "NoteAppPerformanceTests"
+      }
+    }
+  ],
+  "version": 1
+}
