@@ -59,7 +59,7 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - [x] Cold launch median 359 ms on iPhone 18 Pro simulator (Release) · `scripts/check-launch-budget.sh` (XCUITest's own instrumentation adds ~1.5 s, so the budget is checked with a plain simulator launch; `testMeasureLaunchToFirstFrame()` records the XCTest launch metric)
 - [x] Keystroke, open and create under one frame with 10,000 notes · `testTypingStaysUnderOneFrameWithTenThousandNotes()`, `testOpeningANoteStaysUnderOneFrameWithTenThousandNotes()`, `testCreatingANewNoteStaysUnderOneFrameWithTenThousandNotes()`, `testMeasureTypingAHundredKeystrokes()`
 - [ ] Xcode baselines stored in the repo for the 10% regression rule (not yet)
-- [ ] Cold launch regressed to about 440 ms on the simulator (budget 400 ms; about 375 ms before Search). Search added about 40 ms and import, export and dictation about 20 ms; `scripts/check-launch-budget.sh` fails until this is fixed
+- [ ] Cold launch is over budget on the simulator. The check now stops the clock once the first frame is drawn (it used to stop when the list appeared, which was about 120 ms early). Medians on the iPhone 18 Pro simulator: this app 561 ms, a plain SwiftUI list screen with a search bar and toolbar (no data) 508 ms, an empty SwiftUI app 303 ms. The app adds about 50 ms over plain SwiftUI, 35 ms of it opening the SwiftData store. Needs Daren's decision: measure on a real iPhone, or set a simulator-specific budget
 
 ## F02 — Notes list
 **Status:** Done · **Depends on:** F00

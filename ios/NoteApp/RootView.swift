@@ -46,7 +46,9 @@ struct RootView: View {
                 .navigationTitle("Notes")
                 .onAppear {
                     if reportsLaunchTime {
-                        print("LAUNCH_MS", LaunchTimer.millisecondsSinceProcessStart() ?? -1)
+                        DispatchQueue.main.async {
+                            print("LAUNCH_MS", LaunchTimer.millisecondsSinceProcessStart() ?? -1)
+                        }
                     }
                 }
                 .toolbar {
