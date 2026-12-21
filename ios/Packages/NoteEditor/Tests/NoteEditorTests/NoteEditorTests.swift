@@ -8,20 +8,27 @@ import NoteCore
 @Suite struct NoteEditorTests {
     let container: ModelContainer
     let context: ModelContext
-
     let scheduler = FakeSaveScheduler()
+    let saver: SpyNoteSaver
 
     init() throws {
         container = try NoteStore.makeInMemoryContainer()
         context = container.mainContext
+        saver = SpyNoteSaver(wrapping: BackgroundNoteSaver(modelContainer: container))
     }
 
     private func makeEditor() -> NoteEditorViewModel {
-        NoteEditorViewModel(context: context, saveScheduler: scheduler)
+        NoteEditorViewModel(context: context, saver: saver, saveScheduler: scheduler)
     }
 
-    private func savedNotes() throws -> [Note] {
-        try ModelContext(container).fetch(FetchDescriptor<Note>())
+    private func savedBodies() throws -> [String] {
+        try ModelContext(container).fetch(FetchDescriptor<Note>()).map(\.body)
+    }
+
+    private func type(_ text: String, into editor: NoteEditorViewModel) async {
+        editor.bodyChanged(to: text)
+        scheduler.advance(by: NoteEditorViewModel.autosaveDelay)
+        await editor.waitForPendingWrites()
     }
 
     @Test func tappingNewNoteCreatesNoteAndOpensIt() throws {
@@ -41,31 +48,31 @@ import NoteCore
         #expect(editor.wantsKeyboardFocus)
     }
 
-    @Test func typingSavesTheNoteWithoutASaveAction() throws {
+    @Test func typingSavesTheNoteWithoutASaveAction() async throws {
         let editor = makeEditor()
         editor.createNewNote()
 
-        editor.bodyChanged(to: "# Groceries\nmilk")
-        scheduler.advance(by: .seconds(1))
+        await type("# Groceries\nmilk", into: editor)
 
-        #expect(try savedNotes().map(\.body) == ["# Groceries\nmilk"])
+        #expect(try savedBodies() == ["# Groceries\nmilk"])
     }
 
     @Test func autosaveWaitsForOneSecondWithoutTyping() {
         #expect(NoteEditorViewModel.autosaveDelay == .seconds(1))
     }
 
-    @Test func typingDoesNotSaveBeforeOneSecondPause() throws {
+    @Test func typingDoesNotSaveBeforeOneSecondPause() async throws {
         let editor = makeEditor()
         editor.createNewNote()
 
         editor.bodyChanged(to: "draft")
         scheduler.advance(by: .milliseconds(999))
+        await editor.waitForPendingWrites()
 
-        #expect(try savedNotes().isEmpty)
+        #expect(try savedBodies() == [""])
     }
 
-    @Test func eachKeystrokeRestartsTheOneSecondWait() throws {
+    @Test func eachKeystrokeRestartsTheOneSecondWait() async throws {
         let editor = makeEditor()
         editor.createNewNote()
 
@@ -73,51 +80,76 @@ import NoteCore
         scheduler.advance(by: .milliseconds(600))
         editor.bodyChanged(to: "ab")
         scheduler.advance(by: .milliseconds(600))
-        #expect(try savedNotes().isEmpty)
+        await editor.waitForPendingWrites()
+        #expect(try savedBodies() == [""])
 
         scheduler.advance(by: .milliseconds(400))
-        #expect(try savedNotes().map(\.body) == ["ab"])
-        #expect(scheduler.firedCount == 1)
+        await editor.waitForPendingWrites()
+        #expect(try savedBodies() == ["ab"])
+        #expect(await saver.savedBodies == ["ab"])
     }
 
-    @Test func flushingWritesPendingTextImmediately() throws {
+    @Test func flushingWritesPendingTextImmediately() async throws {
         let editor = makeEditor()
         editor.createNewNote()
         editor.bodyChanged(to: "before backgrounding")
 
-        editor.flushPendingSave()
+        await editor.flushPendingSave()
 
-        #expect(try savedNotes().map(\.body) == ["before backgrounding"])
+        #expect(try savedBodies() == ["before backgrounding"])
         #expect(scheduler.pendingCount == 0)
     }
 
-    @Test func leavingAnEmptyNoteDeletesIt() throws {
+    @Test func typingNeverSavesOnTheMainContext() async {
         let editor = makeEditor()
         editor.createNewNote()
 
-        editor.closeNote()
+        await type("typed fast", into: editor)
 
-        #expect(editor.openNote == nil)
-        #expect(try savedNotes().isEmpty)
+        #expect(!context.hasChanges)
+        #expect(await saver.savedBodies == ["typed fast"])
     }
 
-    @Test func leavingANoteWithOnlyWhitespaceDeletesIt() throws {
+    @Test func reopeningANoteShowsTheLastSavedText() async throws {
+        let editor = makeEditor()
+        editor.createNewNote()
+        let note = try #require(editor.openNote)
+        await type("# Plan\nstep one", into: editor)
+        await editor.closeNote()
+
+        editor.open(note)
+
+        #expect(editor.text == "# Plan\nstep one")
+        #expect(editor.title == "Plan")
+    }
+
+    @Test func leavingAnEmptyNoteDeletesIt() async throws {
+        let editor = makeEditor()
+        editor.createNewNote()
+
+        await editor.closeNote()
+
+        #expect(editor.openNote == nil)
+        #expect(try savedBodies().isEmpty)
+    }
+
+    @Test func leavingANoteWithOnlyWhitespaceDeletesIt() async throws {
         let editor = makeEditor()
         editor.createNewNote()
         editor.bodyChanged(to: "  \n\t ")
 
-        editor.closeNote()
+        await editor.closeNote()
 
-        #expect(try savedNotes().isEmpty)
+        #expect(try savedBodies().isEmpty)
     }
 
-    @Test func leavingANoteWithTextKeepsIt() throws {
+    @Test func leavingANoteWithTextKeepsIt() async throws {
         let editor = makeEditor()
         editor.createNewNote()
         editor.bodyChanged(to: "keep me")
 
-        editor.closeNote()
+        await editor.closeNote()
 
-        #expect(try savedNotes().map(\.body) == ["keep me"])
+        #expect(try savedBodies() == ["keep me"])
     }
 }

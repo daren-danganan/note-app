@@ -12,7 +12,10 @@ struct NoteApp: App {
     init() {
         let container = AppContainer.make(arguments: ProcessInfo.processInfo.arguments)
         self.container = container
-        _editor = State(initialValue: NoteEditorViewModel(context: container.mainContext))
+        _editor = State(initialValue: NoteEditorViewModel(
+            context: container.mainContext,
+            saver: BackgroundNoteSaver(modelContainer: container)
+        ))
     }
 
     var body: some Scene {
@@ -22,7 +25,7 @@ struct NoteApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
-                editor.flushPendingSave()
+                Task { await editor.flushPendingSave() }
             }
         }
     }

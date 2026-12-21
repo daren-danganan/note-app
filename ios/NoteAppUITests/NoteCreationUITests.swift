@@ -30,12 +30,23 @@ final class NoteCreationUITests: XCTestCase {
         app.terminate()
 
         app = launch(resettingStore: false)
+        app.buttons["Groceries"].tap()
+        let reopened = app.textViews["noteEditor"]
+        XCTAssertTrue(reopened.waitForExistence(timeout: 5))
+        reopened.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+        reopened.typeText("\neggs")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["Groceries"].waitForExistence(timeout: 5))
+        XCUIDevice.shared.press(.home)
+        app.terminate()
+
+        app = launch(resettingStore: false)
         let row = app.buttons["Groceries"]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         attachScreenshot(of: app, named: "Note kept after relaunch")
         row.tap()
 
-        XCTAssertEqual(app.textViews["noteEditor"].value as? String, "# Groceries\nmilk")
+        XCTAssertEqual(app.textViews["noteEditor"].value as? String, "# Groceries\nmilk\neggs")
     }
 
     @MainActor
