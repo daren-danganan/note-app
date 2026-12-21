@@ -7,14 +7,17 @@ public struct NoteEditorView<Accessory: View>: View {
     @Bindable private var editor: NoteEditorViewModel
     private let accessory: Accessory
     private let onReturn: ReturnKeyHandler?
+    private let styleProvider: StyleProvider?
 
     public init(
         editor: NoteEditorViewModel,
         onReturn: ReturnKeyHandler? = nil,
+        styleProvider: StyleProvider? = nil,
         @ViewBuilder accessory: () -> Accessory
     ) {
         self.editor = editor
         self.onReturn = onReturn
+        self.styleProvider = styleProvider
         self.accessory = accessory()
     }
 
@@ -30,7 +33,7 @@ public struct NoteEditorView<Accessory: View>: View {
     @ViewBuilder
     private var textArea: some View {
         #if os(iOS)
-        MarkdownTextView(editor: editor, onReturn: onReturn, accessory: accessory)
+        MarkdownTextView(editor: editor, onReturn: onReturn, styleProvider: styleProvider, accessory: accessory)
             .ignoresSafeArea(.keyboard, edges: .bottom)
         #else
         TextEditor(text: Binding(get: { editor.text }, set: { editor.bodyChanged(to: $0) }))

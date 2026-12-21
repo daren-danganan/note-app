@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import NoteCore
 import NoteEditor
+import MarkdownStyling
 import NotesList
 import Tags
 import MarkdownToolbar
@@ -117,7 +118,7 @@ struct RootView: View {
     private func destination(for route: Route) -> some View {
         switch route {
         case .editor:
-            NoteEditorView(editor: editor, onReturn: MarkdownInserter.returnPressed) {
+            NoteEditorView(editor: editor, onReturn: MarkdownInserter.returnPressed, styleProvider: MarkdownStyler.spans) {
                 MarkdownToolbarView { element in
                     editor.apply { MarkdownInserter.apply(element, to: $0) }
                 } trailing: {

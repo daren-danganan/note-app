@@ -46,6 +46,21 @@
 				</dict>
 			</dict>
 		</dict>
+		<key>MarkdownStylingPerformanceTests</key>
+		<dict>
+			<key>testRestylingATenThousandWordNote()</key>
+			<dict>
+				<key>com.apple.dt.XCTMetric_Clock.time.monotonic</key>
+				<dict>
+					<key>baselineAverage</key>
+					<real>0.007682</real>
+					<key>baselineIntegrationDisplayName</key>
+					<string>Local Baseline</string>
+					<key>maxPercentRegression</key>
+					<integer>15</integer>
+				</dict>
+			</dict>
+		</dict>
 		<key>MarkdownToolbarPerformanceTests</key>
 		<dict>
 			<key>testEveryToolbarTapOnATenThousandWordNote()</key>

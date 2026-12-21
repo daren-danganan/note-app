@@ -6,14 +6,16 @@ import NoteCore
 struct MarkdownTextView<Accessory: View>: UIViewRepresentable {
     let editor: NoteEditorViewModel
     let onReturn: ReturnKeyHandler?
+    let styleProvider: StyleProvider?
     let accessory: Accessory
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(editor: editor, onReturn: onReturn)
+        Coordinator(editor: editor, onReturn: onReturn, styleProvider: styleProvider)
     }
 
     func makeUIView(context: Context) -> UITextView {
-        let textView = UITextView()
+        let textView = UITextView(usingTextLayoutManager: false)
+        textView.layoutManager.delegate = context.coordinator.hiddenMarkers
         textView.font = .preferredFont(forTextStyle: .body)
         textView.adjustsFontForContentSizeCategory = true
         textView.textContainerInset = UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
@@ -21,6 +23,7 @@ struct MarkdownTextView<Accessory: View>: UIViewRepresentable {
         textView.text = editor.text
         textView.selectedRange = editor.selection
         textView.accessibilityIdentifier = "noteEditor"
+        context.coordinator.restyle(textView)
         if Accessory.self != EmptyView.self {
             let host = UIHostingController(rootView: accessory)
             let container = UIInputView(frame: CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 48), inputViewStyle: .keyboard)
@@ -47,6 +50,7 @@ struct MarkdownTextView<Accessory: View>: UIViewRepresentable {
             textView.text = editor.text
         }
         textView.selectedRange = selection
+        context.coordinator.restyle(textView)
         editor.selectionChanged(to: selection)
     }
 
@@ -54,20 +58,42 @@ struct MarkdownTextView<Accessory: View>: UIViewRepresentable {
     final class Coordinator: NSObject, UITextViewDelegate {
         let editor: NoteEditorViewModel
         var onReturn: ReturnKeyHandler?
+        let styleProvider: StyleProvider?
+        let hiddenMarkers = HiddenMarkerLayoutDelegate()
         var appliedEditCount = 0
         var accessoryHost: UIViewController?
+        private var styledText: String?
+        private var styledLines = NSRange(location: NSNotFound, length: 0)
 
-        init(editor: NoteEditorViewModel, onReturn: ReturnKeyHandler?) {
+        init(editor: NoteEditorViewModel, onReturn: ReturnKeyHandler?, styleProvider: StyleProvider?) {
             self.editor = editor
             self.onReturn = onReturn
+            self.styleProvider = styleProvider
+        }
+
+        func restyle(_ textView: UITextView) {
+            guard let styleProvider else { return }
+            let text = textView.text ?? ""
+            let selection = textView.selectedRange
+            let lines = (text as NSString).lineRange(for: selection)
+            guard text != styledText || lines != styledLines else { return }
+            styledText = text
+            styledLines = lines
+            MarkdownStyleApplier.apply(styleProvider(text, selection), to: textView.textStorage)
+            textView.typingAttributes = MarkdownStyleApplier.baseAttributes
+            if textView.selectedRange != selection {
+                textView.selectedRange = selection
+            }
         }
 
         func textViewDidChange(_ textView: UITextView) {
+            restyle(textView)
             editor.bodyChanged(to: textView.text)
             editor.selectionChanged(to: textView.selectedRange)
         }
 
         func textViewDidChangeSelection(_ textView: UITextView) {
+            restyle(textView)
             editor.selectionChanged(to: textView.selectedRange)
         }
 
@@ -77,6 +103,7 @@ struct MarkdownTextView<Accessory: View>: UIViewRepresentable {
             guard let result = onReturn(state) else { return true }
             textView.text = result.text
             textView.selectedRange = result.selection
+            restyle(textView)
             editor.bodyChanged(to: result.text)
             editor.selectionChanged(to: result.selection)
             return false
