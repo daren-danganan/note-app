@@ -3,6 +3,7 @@ import SwiftData
 import NoteCore
 import NoteEditor
 import NotesList
+import Tags
 
 @main
 struct NoteApp: App {
@@ -17,7 +18,9 @@ struct NoteApp: App {
         list = NotesListViewModel(context: container.mainContext)
         _editor = State(initialValue: NoteEditorViewModel(
             context: container.mainContext,
-            saver: BackgroundNoteSaver(modelContainer: container)
+            saver: BackgroundNoteSaver(modelContainer: container) { note, context in
+                try TagService(context: context).syncHashtags(of: note)
+            }
         ))
     }
 

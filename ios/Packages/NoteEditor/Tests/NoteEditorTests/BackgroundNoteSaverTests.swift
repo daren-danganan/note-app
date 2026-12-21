@@ -39,4 +39,29 @@ import NoteCore
 
         #expect(await saver.lastSaveRanOnMainThread == false)
     }
+
+    @Test func savingRunsTheAfterSaveHookWithTheSavedNote() async throws {
+        let id = try insertSavedNote()
+        let seen = SeenBodies()
+        let saver = BackgroundNoteSaver(modelContainer: container) { note, _ in
+            seen.append(note.body)
+        }
+
+        try await saver.save(id, body: "hooked #tag", editedAt: .now)
+
+        #expect(seen.values == ["hooked #tag"])
+    }
+}
+
+final class SeenBodies: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: [String] = []
+
+    func append(_ value: String) {
+        lock.withLock { stored.append(value) }
+    }
+
+    var values: [String] {
+        lock.withLock { stored }
+    }
 }

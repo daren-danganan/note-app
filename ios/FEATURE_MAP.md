@@ -21,7 +21,7 @@ The single source of truth for what the app does, what state each feature is in,
 | F02 | Notes list | NotesList | Done | F00 |
 | F03 | Markdown toolbar | MarkdownToolbar | Planned | F01 |
 | F04 | Dictation | Dictation | Planned | F01 |
-| F05 | Tags | Tags | Planned | F00 |
+| F05 | Tags | Tags | Done | F00 |
 | F06 | Search | Search | Planned | F02, F05 |
 | F07 | iCloud sync | Sync | Planned | F00, F05 |
 | F08 | Markdown import | MarkdownFiles | Planned | F00, F05 |
@@ -99,16 +99,17 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - [ ] Dictation stops when the note is closed
 
 ## F05 — Tags
-**Status:** Planned · **Depends on:** F00
+**Status:** Done · **Depends on:** F00
 **Module:** `Tags`  
 **Unit test suite:** `TagTests`, `HashtagParserTests` · **Key types:** `TagService`, `HashtagParser`
 
-- [ ] A tag can be added to or removed from a note
-- [ ] Tag names are matched case-insensitively and stored lowercase and trimmed
-- [ ] Typing `#tag` in the body adds that tag; `#` inside code or a URL doesn't
-- [ ] The tag browser lists every tag with its note count
-- [ ] Tapping a tag shows every note that has it
-- [ ] A tag that no note uses any more is removed
+- [x] A tag can be added to or removed from a note · `addingATagLinksNoteAndTag()`, `removingATagUnlinksIt()`
+- [x] Tag names are matched case-insensitively and stored lowercase and trimmed · `tagNamesAreStoredLowercaseAndTrimmed()`, `sameTagInDifferentCaseIsOneTag()`
+- [x] Typing `#tag` in the body adds that tag; `#` inside code or a URL doesn't · `hashtagInBodyAddsThatTag()`, `hashtagsInsideCodeAreIgnored()`, `hashtagsInsideURLsAreIgnored()`, `headingsAndNumbersAreNotHashtags()`, `savingANoteAddsItsHashtags()`, `savingRunsTheAfterSaveHookWithTheSavedNote()`, `testTypingAHashtagShowsItInTheTagBrowser()`
+- [x] The tag browser lists every tag with its note count · `tagBrowserListsEveryTagWithItsNoteCount()`
+- [x] Tapping a tag shows every note that has it · `tappingATagShowsEveryNoteThatHasIt()`
+- [x] A tag that no note uses any more is removed · `tagThatNoNoteUsesIsRemoved()`
+
 
 ## F06 — Search
 **Status:** Planned · **Depends on:** F02, F05
@@ -165,3 +166,4 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - 2026-12-21 — F01: added 1-second autosave debounce (Daren's request). Still In progress pending performance tests.
 - 2026-12-21 — F01 One-tap note creation & autosave → Done. Full suite (24 unit + 2 UI tests) and PerformanceTests plan pass on iPhone 18 Pro simulator, iOS 27.3; launch median 359 ms.
 - 2026-12-21 — F02 Notes list → Done. 5 unit + 1 UI test pass on the simulator; scroll metric recorded with 10,000 notes.
+- 2026-12-21 — F05 Tags → Done. 12 tag tests, 1 saver hook test and 1 UI test pass on the simulator.
