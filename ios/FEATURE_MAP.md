@@ -28,7 +28,7 @@ The single source of truth for what the app does, what state each feature is in,
 | F08 | Markdown import | MarkdownFiles | Done | F00, F05 |
 | F09 | Markdown export | MarkdownFiles | Done | F00, F05 |
 | F10 | Live Markdown styling while editing | MarkdownStyling | Done | F01, F03 |
-| F11 | Tables, Apple Notes style | MarkdownTables | Planned (awaiting approval) | F03, F10 |
+| F11 | Tables, Apple Notes style | MarkdownTables | Done | F03, F10 |
 
 Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F08 → F04 → F07
 
@@ -229,32 +229,34 @@ On lines away from the cursor, `- [ ]` is drawn as an empty circle and `- [x]` /
 
 
 ## F11 — Tables, Apple Notes style
-**Status:** Planned (awaiting Daren's approval) · **Depends on:** F03, F10
+**Status:** Done · **Depends on:** F03, F10
 **Module:** `MarkdownTables` (new): parses and edits Markdown tables as a grid model. `NoteEditor` shows a grid view in place of the table's text and reports cell edits; it never imports this module. The app target wires them.
 **Unit test suite:** `MarkdownTableTests` · **UI test:** `TablesUITests` · **Key types:** `MarkdownTable`, `TableEdit`
 
 A table always looks like a real table: a grid with borders and a bold header row, never the raw `|` text, including on the line being edited. You edit it by tapping a cell. The note still saves it as a standard Markdown table (`| a | b |` with a `|---|---|` row), so export, import and search keep working.
 
 Model and Markdown (unit tests):
-- [ ] A Markdown table is read into rows and columns; the divider row marks the header · `readsAHeaderAndBodyRows()`
-- [ ] Rows with missing or extra cells are padded or kept, never dropped · `raggedRowsKeepEveryCell()`
-- [ ] `\|` in a cell is a literal pipe, and is written back escaped · `escapedPipesStayInTheirCell()`
-- [ ] Editing a cell rewrites only that table's text, keeping the rest of the note unchanged · `editingACellRewritesOnlyThatTable()`
-- [ ] Adding or deleting a row or column rewrites the table · `addingARowAppendsEmptyCells()`, `addingAColumnAfterInsertsIt()`, `deletingARowRemovesIt()`, `deletingAColumnRemovesIt()`
-- [ ] Deleting the last body row and column removes the table · `deletingEverythingRemovesTheTable()`
-- [ ] A table imported from a `.md` file and left unedited exports with exactly the same text · `untouchedTablesRoundTripExactly()`
-- [ ] The Table toolbar button inserts a 2 by 2 table with an empty header, on its own lines · `tableButtonInsertsATwoByTwoTable()`
-- [ ] Lines with pipes that aren't a table (no divider row) stay plain text · `pipesWithoutADividerAreNotATable()`
+- [x] A Markdown table is read into rows and columns; the divider row marks the header · `readsAHeaderAndBodyRows()`
+- [x] Rows with missing or extra cells are padded or kept, never dropped · `raggedRowsKeepEveryCell()`
+- [x] `\|` in a cell is a literal pipe, and is written back escaped · `escapedPipesStayInTheirCell()`
+- [x] Editing a cell rewrites only that table's text, keeping the rest of the note unchanged · `editingACellRewritesOnlyThatTable()`
+- [x] Adding or deleting a row or column rewrites the table · `addingARowAppendsEmptyCells()`, `addingAColumnAfterInsertsIt()`, `deletingARowRemovesIt()`, `deletingAColumnRemovesIt()`
+- [x] Deleting the last body row and column removes the table · `deletingEverythingRemovesTheTable()`
+- [x] A table imported from a `.md` file and left unedited exports with exactly the same text · `untouchedTablesRoundTripExactly()`
+- [x] The Table toolbar button inserts a 2 by 2 table with an empty header, on its own lines · `tableButtonInsertsATwoByTwoTable()`
+- [x] Lines with pipes that aren't a table (no divider row) stay plain text, and tables inside code blocks are ignored · `pipesWithoutADividerAreNotATable()`, `tablesInsideCodeBlocksAreIgnored()`
 
 Editor (UI tests, with screenshots):
-- [ ] A table shows as a grid with borders and a bold header · `testATableIsDrawnAsAGrid()`
-- [ ] Tapping a cell edits it in place; Return moves to the next cell · `testTappingACellEditsItInPlace()`
-- [ ] A cell's menu adds or deletes a row or a column · `testAddingAndDeletingRowsAndColumns()`
-- [ ] Wide tables scroll sideways inside the note · `testWideTablesScrollSideways()`
-- [ ] Text before and after a table edits normally, and the cursor moves past the table · `testTextAroundATableEditsNormally()`
+- [x] A table shows as a grid with borders and a bold header · `testATableIsDrawnAsAGrid()`, plus editor unit tests `tableLinesAreHiddenAndSizedToTheGridRows()` and `textAfterATableStartsBelowTheGrid()`
+- [x] Tapping a cell edits it in place; Return moves to the next cell · `testTappingACellEditsItInPlace()`
+- [x] A cell's menu adds or deletes a row or a column · `testAddingAndDeletingRowsAndColumns()`
+- [x] Wide tables scroll sideways inside the note · `testWideTablesScrollSideways()`
+- [x] Text before and after a table edits normally, and the cursor moves past the table · `testTextAroundATableEditsNormally()`
 
 **Performance:**
-- [ ] Parsing and redrawing a 50-row table after a cell edit stays within baseline (device budget: 16 ms) · `testEditingACellInAFiftyRowTable()`
+- [x] Parsing and redrawing a 50-row table after a cell edit stays within baseline (device budget: 16 ms) · `testEditingACellInAFiftyRowTable()`: 20 edits plus re-reading the table in a 10,000-word note in about 130 ms (about 6.5 ms each) on the simulator
+
+**Known limits (v1):** cell text stays on one line (a long cell scrolls inside itself, and columns are capped at 220 pt wide); while you're typing in a cell, the keyboard has no Markdown toolbar.
 
 ---
 
@@ -294,3 +296,5 @@ Editor (UI tests, with screenshots):
 - 2026-12-21 — F10 scope extended with real, tappable checkboxes (approved by Daren) → In progress.
 - 2026-12-21 — F10 with tappable checkboxes → Done (full suite passed: 135 unit tests, 14 UI tests).
 - 2026-12-21 — Added F11 Tables, Apple Notes style, Planned, waiting for Daren's approval.
+- 2026-12-21 — F11 approved by Daren → In progress.
+- 2026-12-21 — F11 Tables → Done (full suite passed: 150 unit tests, 19 UI tests).

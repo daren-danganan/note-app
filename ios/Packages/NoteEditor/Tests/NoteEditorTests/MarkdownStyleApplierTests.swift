@@ -3,7 +3,7 @@ import Foundation
 import Testing
 import UIKit
 import NoteCore
-import NoteEditor
+@testable import NoteEditor
 
 @MainActor
 @Suite struct MarkdownStyleApplierTests {
@@ -60,6 +60,43 @@ import NoteEditor
         #expect(result.attribute(.markdownCheckbox, at: 9, effectiveRange: nil) as? Bool == true)
         #expect(result.attribute(.foregroundColor, at: 9, effectiveRange: nil) as? UIColor == .clear)
         #expect(result.attribute(.markdownCheckbox, at: 13, effectiveRange: nil) == nil)
+    }
+
+    @Test func tableLinesAreHiddenAndSizedToTheGridRows() {
+        let table = "| a | b |\n| --- | --- |\n| 1 | 2 |"
+        let storage = NSTextStorage(string: "intro\n" + table + "\nend")
+        let block = TableBlock(range: NSRange(location: 6, length: (table as NSString).length), rows: [["a", "b"], ["1", "2"]])
+
+        MarkdownStyleApplier.applyTables([block], to: storage, rowHeight: 40)
+
+        let header = storage.attribute(.paragraphStyle, at: 7, effectiveRange: nil) as? NSParagraphStyle
+        let divider = storage.attribute(.paragraphStyle, at: 17, effectiveRange: nil) as? NSParagraphStyle
+        #expect(storage.attribute(.markdownHidden, at: 7, effectiveRange: nil) as? Bool == true)
+        #expect(storage.attribute(.markdownTable, at: 7, effectiveRange: nil) as? Int == 0)
+        #expect(header?.minimumLineHeight == 40 && header?.maximumLineHeight == 40)
+        #expect(divider?.maximumLineHeight == 1)
+        #expect(storage.attribute(.markdownLineHeight, at: 7, effectiveRange: nil) as? CGFloat == 40)
+        #expect(storage.attribute(.markdownHidden, at: 2, effectiveRange: nil) == nil)
+        #expect(storage.string == "intro\n" + table + "\nend")
+    }
+
+    @Test func textAfterATableStartsBelowTheGrid() {
+        let table = "| a | b |\n| --- | --- |\n| 1 | 2 |"
+        let text = table + "\nafter"
+        let storage = NSTextStorage(string: text)
+        let layout = MarkdownLayoutManager()
+        let delegate = HiddenMarkerLayoutDelegate()
+        layout.delegate = delegate
+        storage.addLayoutManager(layout)
+        let container = NSTextContainer(size: CGSize(width: 300, height: 10_000))
+        layout.addTextContainer(container)
+        MarkdownStyleApplier.apply([], to: storage)
+        MarkdownStyleApplier.applyTables([TableBlock(range: NSRange(location: 0, length: (table as NSString).length), rows: [["a", "b"], ["1", "2"]])], to: storage, rowHeight: 40)
+
+        let afterGlyph = layout.glyphIndexForCharacter(at: (text as NSString).range(of: "after").location)
+        let top = layout.lineFragmentRect(forGlyphAt: afterGlyph, effectiveRange: nil).minY
+
+        #expect(top >= 81 && top < 84)
     }
 }
 #endif

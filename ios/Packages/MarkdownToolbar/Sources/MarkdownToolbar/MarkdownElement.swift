@@ -1,7 +1,7 @@
 import Foundation
 
 public enum MarkdownElement: String, CaseIterable, Sendable {
-    case heading, bold, italic, bulletList, numberedList, checkbox, quote, code, link
+    case heading, bold, italic, bulletList, numberedList, checkbox, quote, code, link, table
 
     public var title: String {
         switch self {
@@ -14,6 +14,7 @@ public enum MarkdownElement: String, CaseIterable, Sendable {
         case .quote: "Quote"
         case .code: "Code"
         case .link: "Link"
+        case .table: "Table"
         }
     }
 
@@ -28,6 +29,7 @@ public enum MarkdownElement: String, CaseIterable, Sendable {
         case .quote: "text.quote"
         case .code: "chevron.left.forwardslash.chevron.right"
         case .link: "link"
+        case .table: "tablecells"
         }
     }
 

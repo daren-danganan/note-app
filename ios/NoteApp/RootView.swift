@@ -3,6 +3,7 @@ import SwiftData
 import NoteCore
 import NoteEditor
 import MarkdownStyling
+import MarkdownTables
 import NotesList
 import Tags
 import MarkdownToolbar
@@ -118,9 +119,11 @@ struct RootView: View {
     private func destination(for route: Route) -> some View {
         switch route {
         case .editor:
-            NoteEditorView(editor: editor, onReturn: MarkdownInserter.returnPressed, styleProvider: MarkdownStyler.spans, onCheckboxTap: CheckboxToggle.toggle) {
+            NoteEditorView(editor: editor, onReturn: MarkdownInserter.returnPressed, styleProvider: MarkdownStyler.spans, onCheckboxTap: CheckboxToggle.toggle, tableProvider: MarkdownTable.blocks, onTableEdit: { MarkdownTable.apply($2, toTableAt: $1, in: $0) }) {
                 MarkdownToolbarView { element in
-                    editor.apply { MarkdownInserter.apply(element, to: $0) }
+                    editor.apply { state in
+                        element == .table ? MarkdownTable.insertEmptyTable(in: state) : MarkdownInserter.apply(element, to: state)
+                    }
                 } trailing: {
                     DictationButton(controller: dictation)
                 }

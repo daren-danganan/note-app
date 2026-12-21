@@ -3,6 +3,8 @@ import NoteCore
 
 public typealias StyleProvider = @MainActor (String, NSRange) -> [StyleSpan]
 public typealias CheckboxTapHandler = (TextEditState, Int) -> TextEditState?
+public typealias TableProvider = (String) -> [TableBlock]
+public typealias TableEditHandler = (TextEditState, Int, TableEdit) -> TextEditState?
 
 #if os(iOS)
 import UIKit
@@ -10,6 +12,8 @@ import UIKit
 extension NSAttributedString.Key {
     public static let markdownHidden = NSAttributedString.Key("NoteAppMarkdownHidden")
     public static let markdownCheckbox = NSAttributedString.Key("NoteAppMarkdownCheckbox")
+    public static let markdownTable = NSAttributedString.Key("NoteAppMarkdownTable")
+    public static let markdownLineHeight = NSAttributedString.Key("NoteAppMarkdownLineHeight")
 }
 
 @MainActor
@@ -30,6 +34,24 @@ public enum MarkdownStyleApplier {
         storage.setAttributes(baseAttributes, range: whole)
         for span in spans where NSMaxRange(span.range) <= storage.length {
             apply(span, to: storage, body: body)
+        }
+        storage.endEditing()
+    }
+
+    public static func applyTables(_ tables: [TableBlock], to storage: NSTextStorage, rowHeight: CGFloat) {
+        let text = storage.string as NSString
+        storage.beginEditing()
+        for (index, table) in tables.enumerated() where NSMaxRange(table.range) <= storage.length {
+            storage.addAttributes([.markdownHidden: true, .markdownTable: index], range: table.range)
+            var lineNumber = 0
+            text.enumerateSubstrings(in: table.range, options: [.byLines, .substringNotRequired]) { _, _, enclosing, _ in
+                let style = NSMutableParagraphStyle()
+                let height: CGFloat = lineNumber == 1 ? 1 : rowHeight
+                style.minimumLineHeight = height
+                style.maximumLineHeight = height
+                storage.addAttributes([.paragraphStyle: style, .markdownLineHeight: height], range: enclosing)
+                lineNumber += 1
+            }
         }
         storage.endEditing()
     }
@@ -117,6 +139,24 @@ enum CheckboxIcon {
 final class HiddenMarkerLayoutDelegate: NSObject, NSLayoutManagerDelegate {
     func layoutManager(
         _ layoutManager: NSLayoutManager,
+        shouldSetLineFragmentRect lineFragmentRect: UnsafeMutablePointer<CGRect>,
+        lineFragmentUsedRect: UnsafeMutablePointer<CGRect>,
+        baselineOffset: UnsafeMutablePointer<CGFloat>,
+        in textContainer: NSTextContainer,
+        forGlyphRange glyphRange: NSRange
+    ) -> Bool {
+        guard let storage = layoutManager.textStorage, glyphRange.length > 0 else { return false }
+        let character = layoutManager.characterIndexForGlyph(at: glyphRange.location)
+        guard character < storage.length,
+              let height = storage.attribute(.markdownLineHeight, at: character, effectiveRange: nil) as? CGFloat else { return false }
+        lineFragmentRect.pointee.size.height = height
+        lineFragmentUsedRect.pointee.size.height = height
+        baselineOffset.pointee = min(baselineOffset.pointee, height)
+        return true
+    }
+
+    func layoutManager(
+        _ layoutManager: NSLayoutManager,
         shouldGenerateGlyphs glyphs: UnsafePointer<CGGlyph>,
         properties: UnsafePointer<NSLayoutManager.GlyphProperty>,
         characterIndexes: UnsafePointer<Int>,
@@ -124,12 +164,14 @@ final class HiddenMarkerLayoutDelegate: NSObject, NSLayoutManagerDelegate {
         forGlyphRange glyphRange: NSRange
     ) -> Int {
         guard let storage = layoutManager.textStorage else { return 0 }
+        let text = storage.string as NSString
         var changed = false
         var adjusted = [NSLayoutManager.GlyphProperty](repeating: [], count: glyphRange.length)
         for index in 0..<glyphRange.length {
             adjusted[index] = properties[index]
             let character = characterIndexes[index]
-            if character < storage.length, storage.attribute(.markdownHidden, at: character, effectiveRange: nil) != nil {
+            if character < storage.length, text.character(at: character) != 10,
+               storage.attribute(.markdownHidden, at: character, effectiveRange: nil) != nil {
                 adjusted[index].insert(.null)
                 changed = true
             }
