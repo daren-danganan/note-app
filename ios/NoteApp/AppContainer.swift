@@ -23,7 +23,7 @@ enum AppContainer {
 
     private static func removeStore(at url: URL) {
         for suffix in ["", "-shm", "-wal"] {
-            try? FileManager.default.removeItem(at: URL(filePath: url.path() + suffix))
+            try? FileManager.default.removeItem(at: URL(filePath: url.path(percentEncoded: false) + suffix))
         }
     }
 }

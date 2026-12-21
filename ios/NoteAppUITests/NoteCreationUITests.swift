@@ -26,6 +26,7 @@ final class NoteCreationUITests: XCTestCase {
         XCTAssertTrue(editor.waitForExistence(timeout: 5))
         editor.typeText("# Groceries\nmilk")
         attachScreenshot(of: app, named: "Typed note")
+        XCUIDevice.shared.press(.home)
         app.terminate()
 
         app = launch(resettingStore: false)

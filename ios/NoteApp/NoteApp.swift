@@ -7,6 +7,7 @@ import NoteEditor
 struct NoteApp: App {
     private let container: ModelContainer
     @State private var editor: NoteEditorViewModel
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         let container = AppContainer.make(arguments: ProcessInfo.processInfo.arguments)
@@ -18,6 +19,11 @@ struct NoteApp: App {
         WindowGroup {
             RootView(editor: editor)
                 .modelContainer(container)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active {
+                editor.flushPendingSave()
+            }
         }
     }
 }
