@@ -125,7 +125,7 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 
 
 **Performance** (`PerformanceTests`):
-- [x] Hashtag parsing on a 10,000-word note doesn't delay typing (device budget: 16 ms per edit) · `testHashtagParsingOnATenThousandWordNote()`: about 30 ms per parse on the simulator, over the 16 ms device budget. It runs after the debounced save on the background saver, so typing never waits on it; making the parser faster is still open
+- [x] Hashtag parsing on a 10,000-word note stays within one frame (device budget: 16 ms per edit) · `testHashtagParsingOnATenThousandWordNote()`: about 4.2 ms per parse on the simulator (was about 30 ms before the single-pass rewrite on 2026-12-21). Behavior is locked by `hashtagsJoinedToAWordOrEntityAreNotTags()`, `hashtagsMayContainDigitsDashesAndUnderscoresButNeedALetter()`, `punctuationAroundAHashtagIsNotPartOfIt()`, `aHashtagRightAfterAnotherIsNotATag()`, `repeatedHashtagsAreListedOnceInFirstSeenOrder()`, `anUnclosedCodeFenceHidesTheRestOfTheNote()`, `hashtagsWithAccentsOrNonLatinLettersAreTags()`, `hashtagsOnEveryLineAreFound()`
 
 ## F06 — Search
 **Status:** Done · **Depends on:** F02, F05
@@ -253,3 +253,4 @@ The note stays plain Markdown underneath, so autosave, export and round trips do
 - 2026-12-21 — F10 approved by Daren with markers hidden except on the line being edited → In progress.
 - 2026-12-21 — F10 Live Markdown styling → Done (full suite passed: 120 unit tests, 13 UI tests).
 - 2026-12-21 — Daren decided not to test iCloud sync against a real iCloud account (it needs the paid Apple Developer Program). F07 stays Blocked; it is covered only by tests using in-memory stores.
+- 2026-12-21 — F05 performance: hashtag parsing rewritten as a single pass, about 30 ms → 4.2 ms on a 10,000-word note, now within the 16 ms budget. No status change.
