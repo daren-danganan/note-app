@@ -19,7 +19,7 @@ The single source of truth for what the app does, what state each feature is in,
 | F00 | Data model & storage | NoteCore | Done | none |
 | F01 | One-tap note creation & autosave | NoteEditor | Done | F00 |
 | F02 | Notes list | NotesList | Done | F00 |
-| F03 | Markdown toolbar | MarkdownToolbar | Planned | F01 |
+| F03 | Markdown toolbar | MarkdownToolbar | Done | F01 |
 | F04 | Dictation | Dictation | Planned | F01 |
 | F05 | Tags | Tags | Done | F00 |
 | F06 | Search | Search | Planned | F02, F05 |
@@ -75,16 +75,20 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 
 
 ## F03 — Markdown toolbar
-**Status:** Planned · **Depends on:** F01
+**Status:** Done · **Depends on:** F01
 **Module:** `MarkdownToolbar`  
 **Unit test suite:** `MarkdownInserterTests` · **Key types:** `MarkdownInserter`, `MarkdownElement`
 
-- [ ] Buttons for: heading, bold, italic, bullet list, numbered list, checkbox, quote, code, link
-- [ ] With text selected, an inline element (bold, italic, code, link) wraps the selection
-- [ ] With nothing selected, an inline element inserts its syntax and puts the cursor inside it
-- [ ] A line element (heading, lists, checkbox, quote) adds its prefix to the start of the current line
-- [ ] Pressing the same line element again removes the prefix (toggle)
-- [ ] Pressing Return on a list or checkbox line continues the list; Return on an empty list item ends it
+- [x] Buttons for: heading, bold, italic, bullet list, numbered list, checkbox, quote, code, link · `toolbarOffersAllNineElements()`, `testToolbarBoldAndChecklistWhileTyping()`
+- [x] With text selected, an inline element (bold, italic, code, link) wraps the selection · `inlineElementWrapsSelectedText(_:expected:)`, `linkWrapsSelectionAndPutsCursorInURL()`, `applyingAnEditUpdatesTextAndSelectionAndSchedulesSave()`
+- [x] With nothing selected, an inline element inserts its syntax and puts the cursor inside it · `inlineElementWithNothingSelectedPutsCursorInside(_:expected:)`, `linkWithNothingSelectedPutsCursorInsideBrackets()`
+- [x] A line element (heading, lists, checkbox, quote) adds its prefix to the start of the current line · `lineElementAddsPrefixToStartOfCurrentLine(_:prefix:)`, `switchingLineElementReplacesThePrefix()`, `lineElementAppliesToEverySelectedLine()`
+- [x] Pressing the same line element again removes the prefix (toggle) · `pressingSameLineElementAgainRemovesPrefix(_:)`
+- [x] Pressing Return on a list or checkbox line continues the list; Return on an empty list item ends it · `returnOnBulletLineContinuesTheList()`, `returnOnNumberedLineIncrementsTheNumber()`, `returnOnCheckboxLineAddsAnUncheckedBox()`, `returnOnEmptyListItemEndsTheList()`, `returnOnPlainLineIsLeftAlone()`
+
+**Performance budget:** a toolbar tap applies within 16 ms.
+- [x] Every element on a 160 KB note in well under one frame · `testToolbarTapOnALongNoteStaysUnderOneFrame()`, `testMeasureToolbarTapsOnALongNote()`
+
 
 ## F04 — Dictation
 **Status:** Planned · **Depends on:** F01
@@ -167,3 +171,4 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - 2026-12-21 — F01 One-tap note creation & autosave → Done. Full suite (24 unit + 2 UI tests) and PerformanceTests plan pass on iPhone 18 Pro simulator, iOS 27.3; launch median 359 ms.
 - 2026-12-21 — F02 Notes list → Done. 5 unit + 1 UI test pass on the simulator; scroll metric recorded with 10,000 notes.
 - 2026-12-21 — F05 Tags → Done. 12 tag tests, 1 saver hook test and 1 UI test pass on the simulator.
+- 2026-12-21 — F03 Markdown toolbar → Done. 14 inserter tests, 1 editor test, 1 UI test and 2 performance tests pass on the simulator.

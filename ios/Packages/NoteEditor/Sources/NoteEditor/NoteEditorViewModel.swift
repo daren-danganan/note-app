@@ -10,6 +10,8 @@ public final class NoteEditorViewModel {
 
     public private(set) var openNote: Note?
     public private(set) var text = ""
+    public private(set) var selection = NSRange(location: 0, length: 0)
+    public private(set) var programmaticEditCount = 0
     public var wantsKeyboardFocus = false
 
     public var title: String {
@@ -42,12 +44,14 @@ public final class NoteEditorViewModel {
         try? context.save()
         openNote = note
         text = ""
+        selection = NSRange(location: 0, length: 0)
         wantsKeyboardFocus = true
     }
 
     public func open(_ note: Note) {
         openNote = note
         text = latestBody(of: note)
+        selection = NSRange(location: (text as NSString).length, length: 0)
         wantsKeyboardFocus = false
     }
 
@@ -56,6 +60,17 @@ public final class NoteEditorViewModel {
         text = body
         lastEditedAt = clock()
         scheduleSave()
+    }
+
+    public func selectionChanged(to range: NSRange) {
+        selection = range
+    }
+
+    public func apply(_ transform: (TextEditState) -> TextEditState) {
+        let result = transform(TextEditState(text: text, selection: selection))
+        bodyChanged(to: result.text)
+        selection = result.selection
+        programmaticEditCount += 1
     }
 
     public func flushPendingSave() async {

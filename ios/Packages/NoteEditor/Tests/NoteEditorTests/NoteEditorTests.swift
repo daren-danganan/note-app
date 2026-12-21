@@ -152,4 +152,21 @@ import NoteCore
 
         #expect(try savedBodies() == ["keep me"])
     }
+
+    @Test func applyingAnEditUpdatesTextAndSelectionAndSchedulesSave() async throws {
+        let editor = makeEditor()
+        editor.createNewNote()
+        editor.bodyChanged(to: "hello")
+        editor.selectionChanged(to: NSRange(location: 0, length: 5))
+
+        editor.apply { state in
+            TextEditState(text: "**\(state.text)**", selection: NSRange(location: 2, length: 5))
+        }
+        scheduler.advance(by: NoteEditorViewModel.autosaveDelay)
+        await editor.waitForPendingWrites()
+
+        #expect(editor.text == "**hello**")
+        #expect(editor.selection == NSRange(location: 2, length: 5))
+        #expect(try savedBodies() == ["**hello**"])
+    }
 }

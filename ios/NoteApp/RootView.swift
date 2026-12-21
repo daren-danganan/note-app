@@ -4,6 +4,7 @@ import NoteCore
 import NoteEditor
 import NotesList
 import Tags
+import MarkdownToolbar
 
 enum Route: Hashable {
     case editor
@@ -53,7 +54,11 @@ struct RootView: View {
     private func destination(for route: Route) -> some View {
         switch route {
         case .editor:
-            NoteEditorView(editor: editor)
+            NoteEditorView(editor: editor, onReturn: MarkdownInserter.returnPressed) {
+                MarkdownToolbarView { element in
+                    editor.apply { MarkdownInserter.apply(element, to: $0) }
+                }
+            }
                 .toolbar {
                     ToolbarItem(placement: .primaryAction) {
                         Button {

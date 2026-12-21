@@ -12,6 +12,7 @@
 		AA0000000000000000000103 /* NotesList in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000303 /* NotesList */; };
 		AA0000000000000000000104 /* NoteCoreTestSupport in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000304 /* NoteCoreTestSupport */; };
 		AA0000000000000000000105 /* Tags in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000305 /* Tags */; };
+		AA0000000000000000000106 /* MarkdownToolbar in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000306 /* MarkdownToolbar */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -71,6 +72,7 @@
 				AA0000000000000000000102 /* NoteEditor in Frameworks */,
 				AA0000000000000000000103 /* NotesList in Frameworks */,
 				AA0000000000000000000104 /* NoteCoreTestSupport in Frameworks */,
+				AA0000000000000000000106 /* MarkdownToolbar in Frameworks */,
 				AA0000000000000000000105 /* Tags in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -153,6 +155,7 @@
 				AA0000000000000000000303 /* NotesList */,
 				AA0000000000000000000304 /* NoteCoreTestSupport */,
 				AA0000000000000000000305 /* Tags */,
+				AA0000000000000000000306 /* MarkdownToolbar */,
 			);
 			productName = NoteApp;
 			productReference = AA0000000000000000000601 /* NoteApp.app */;
@@ -218,6 +221,7 @@
 				AA0000000000000000001302 /* XCLocalSwiftPackageReference "Packages/NoteEditor" */,
 				AA0000000000000000001303 /* XCLocalSwiftPackageReference "Packages/NotesList" */,
 				AA0000000000000000001305 /* XCLocalSwiftPackageReference "Packages/Tags" */,
+				AA0000000000000000001306 /* XCLocalSwiftPackageReference "Packages/MarkdownToolbar" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AA0000000000000000000902 /* Products */;
@@ -482,6 +486,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/Tags;
 		};
+		AA0000000000000000001306 /* XCLocalSwiftPackageReference "Packages/MarkdownToolbar" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MarkdownToolbar;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -504,6 +512,10 @@
 		AA0000000000000000000305 /* Tags */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Tags;
+		};
+		AA0000000000000000000306 /* MarkdownToolbar */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MarkdownToolbar;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
