@@ -7,6 +7,7 @@ import Tags
 import MarkdownToolbar
 import Search
 import MarkdownFiles
+import Dictation
 
 enum Route: Hashable {
     case editor
@@ -17,6 +18,7 @@ enum Route: Hashable {
 struct RootView: View {
     @Bindable var editor: NoteEditorViewModel
     let list: NotesListViewModel
+    let dictation: DictationController
     @State private var path: [Route] = []
     @State private var isEditingTags = false
     @State private var search = SearchViewModel()
@@ -92,8 +94,12 @@ struct RootView: View {
             NoteEditorView(editor: editor, onReturn: MarkdownInserter.returnPressed) {
                 MarkdownToolbarView { element in
                     editor.apply { MarkdownInserter.apply(element, to: $0) }
+                } trailing: {
+                    DictationButton(controller: dictation)
                 }
             }
+                .onAppear { dictation.target = editor }
+                .onDisappear { dictation.noteClosed() }
                 .toolbar {
                     ToolbarItem(placement: .secondaryAction) {
                         Button {

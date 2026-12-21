@@ -20,7 +20,7 @@ The single source of truth for what the app does, what state each feature is in,
 | F01 | One-tap note creation & autosave | NoteEditor | Done | F00 |
 | F02 | Notes list | NotesList | Done | F00 |
 | F03 | Markdown toolbar | MarkdownToolbar | Done | F01 |
-| F04 | Dictation | Dictation | Planned | F01 |
+| F04 | Dictation | Dictation | Done | F01 |
 | F05 | Tags | Tags | Done | F00 |
 | F06 | Search | Search | Done | F02, F05 |
 | F07 | iCloud sync | Sync | Planned | F00, F05 |
@@ -91,16 +91,21 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 
 
 ## F04 — Dictation
-**Status:** Planned · **Depends on:** F01
+**Status:** Done · **Depends on:** F01
 **Module:** `Dictation`  
 **Unit test suite:** `DictationTests` · **Key types:** `DictationController`, `SpeechRecognizing` (protocol), `FakeSpeechRecognizer`
 
-- [ ] Tapping the mic starts dictation; tapping again stops it
-- [ ] Recognized text is inserted at the cursor as it arrives
-- [ ] Partial results replace the previous partial text and don't duplicate it
-- [ ] On-device recognition is used when available
-- [ ] If permission is denied, the user sees an explanation with a link to Settings
-- [ ] Dictation stops when the note is closed
+- [x] Tapping the mic starts dictation; tapping again stops it · `tappingMicStartsDictationAndTappingAgainStopsIt()`
+- [x] Recognized text is inserted at the cursor as it arrives · `recognizedTextIsInsertedAtTheCursor()`, `aSpaceIsAddedBeforeDictatedTextWhenNeeded()`, `testDictatedTextAppearsAtTheCursor()`
+- [x] Partial results replace the previous partial text and don't duplicate it · `partialResultsReplaceThePreviousPartialText()`, `finalResultEndsTheSession()`
+- [x] On-device recognition is used when available · `onDeviceRecognitionIsUsedWhenAvailable()`, `serverRecognitionIsUsedWhenOnDeviceIsUnavailable()`
+- [x] If permission is denied, the user sees an explanation with a link to Settings · `deniedPermissionShowsAnExplanationWithASettingsLink()`
+- [x] Dictation stops when the note is closed · `closingTheNoteStopsDictation()`
+
+**Performance budget:** a dictation update applies within 16 ms.
+- [x] Each partial result on a 140 KB note in well under one frame · `testDictationUpdateOnALongNoteStaysUnderOneFrame()`
+- [ ] Manual check (not automated): real speech with `AppleSpeechRecognizer` on an iPhone. The UI test drives the app with a scripted recognizer (`-scriptedDictation`), because the simulator cannot be given speech.
+
 
 ## F05 — Tags
 **Status:** Done · **Depends on:** F00
@@ -190,3 +195,4 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - 2026-12-21 — F06 Search → Done. 10 search tests, 1 UI test and 2 performance tests pass on the simulator.
 - 2026-12-21 — F09 Markdown export → Done. 10 export tests, 1 UI test and 1 performance test pass.
 - 2026-12-21 — F08 Markdown import → Done. 7 import tests and 1 performance test pass.
+- 2026-12-21 — F04 Dictation → Done. 9 dictation tests, 1 UI test (scripted recognizer) and 1 performance test pass; live speech still needs a manual check on a device.
