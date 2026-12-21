@@ -24,6 +24,8 @@ struct RootView: View {
     @State private var path: [Route] = []
     @State private var isEditingTags = false
     @State private var search = SearchViewModel()
+    @State private var isSearchLoaded = false
+    @State private var isSearchPresented = false
     @State private var transfers = FileTransfers()
     @State private var isImporting = false
     @Environment(\.modelContext) private var context
@@ -37,7 +39,13 @@ struct RootView: View {
                         SyncNoticeBanner(message: syncNotice)
                     }
                 }
-                .searchable(text: $search.text, prompt: "Search notes and tags")
+                .modifier(OnDemandSearch(isLoaded: isSearchLoaded, text: $search.text, isPresented: $isSearchPresented))
+                .onChange(of: isSearchPresented) { _, presented in
+                    if !presented {
+                        search.text = ""
+                        isSearchLoaded = false
+                    }
+                }
                 .onChange(of: search.text) { old, new in
                     if old.isEmpty && !new.isEmpty {
                         search.rebuildIndex(context: context)
@@ -76,6 +84,14 @@ struct RootView: View {
                             Label("More", systemImage: "ellipsis.circle")
                         }
                         .accessibilityIdentifier("moreMenu")
+                    }
+                    if !isSearchLoaded {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button(action: loadSearch) {
+                                Label("Search", systemImage: "magnifyingglass")
+                            }
+                            .accessibilityIdentifier("searchButton")
+                        }
                     }
                     ToolbarItem(placement: .primaryAction) {
                         Button(action: createNote) {
@@ -144,6 +160,13 @@ struct RootView: View {
         }
     }
 
+    private func loadSearch() {
+        isSearchLoaded = true
+        DispatchQueue.main.async {
+            isSearchPresented = true
+        }
+    }
+
     private func allNotes() -> [Note] {
         (try? context.fetch(FetchDescriptor<Note>(sortBy: [SortDescriptor(\.lastEditedAt, order: .reverse)]))) ?? []
     }
@@ -187,6 +210,20 @@ struct SearchableNotes: View {
             } else {
                 search.selectedTags = []
             }
+        }
+    }
+}
+
+struct OnDemandSearch: ViewModifier {
+    let isLoaded: Bool
+    @Binding var text: String
+    @Binding var isPresented: Bool
+
+    func body(content: Content) -> some View {
+        if isLoaded {
+            content.searchable(text: $text, isPresented: $isPresented, prompt: "Search notes and tags")
+        } else {
+            content
         }
     }
 }

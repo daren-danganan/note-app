@@ -12,8 +12,10 @@ final class SearchUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["Bug triage 29"].waitForExistence(timeout: 10))
 
+        XCTAssertFalse(app.searchFields.firstMatch.exists, "The search bar should load only when asked for")
+        app.buttons["searchButton"].tap()
         let field = app.searchFields.firstMatch
-        field.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 2))
         field.typeText("lisb")
 
         let results = app.buttons.matching(identifier: "searchResult")
@@ -27,5 +29,21 @@ final class SearchUITests: XCTestCase {
         screenshot.name = "Search with tag filter"
         screenshot.lifetime = .keepAlways
         add(screenshot)
+    }
+
+    @MainActor
+    func testClosingSearchReturnsToTheFullList() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-resetStore", "-seedNotes", "5"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Project kickoff 4"].waitForExistence(timeout: 10))
+
+        app.buttons["searchButton"].tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 2))
+        app.searchFields.firstMatch.typeText("kickoff")
+        app.buttons["close"].firstMatch.tap()
+
+        XCTAssertTrue(app.buttons["searchButton"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["Trip to Lisbon 3"].exists)
     }
 }
