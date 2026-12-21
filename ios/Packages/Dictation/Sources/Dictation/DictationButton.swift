@@ -15,7 +15,7 @@ public struct DictationButton: View {
             Image(systemName: controller.state == .listening ? "mic.fill" : "mic")
                 .symbolEffect(.pulse, isActive: controller.state == .listening)
                 .foregroundStyle(controller.state == .listening ? Color.red : Color.accentColor)
-                .frame(width: 40, height: 40)
+                .frame(maxWidth: .infinity, minHeight: 40)
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(controller.state == .listening ? "Stop dictation" : "Dictate")

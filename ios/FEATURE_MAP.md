@@ -89,7 +89,7 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 
 **Performance budget:** a toolbar tap applies within 16 ms.
 - [x] Every element on a 160 KB note in well under one frame · `testToolbarTapOnALongNoteStaysUnderOneFrame()`, `testMeasureToolbarTapsOnALongNote()`
-
+- [x] Every toolbar button, including the mic, fits on screen without scrolling · `testEveryToolbarButtonIsFullyVisibleWithoutScrolling()`
 
 ## F04 — Dictation
 **Status:** Done · **Depends on:** F01
@@ -205,3 +205,4 @@ Without the flag the app uses a local store and shows a dismissible notice that 
 - 2026-12-20 — F08 Markdown import → Done. 7 import tests and 1 performance test pass.
 - 2026-12-20 — F04 Dictation → Done. 9 dictation tests, 1 UI test (scripted recognizer) and 1 performance test pass; live speech still needs a manual check on a device.
 - 2026-12-20 — F07 iCloud sync → Blocked. 8 sync tests and 1 UI test pass; turning on live CloudKit needs Daren's Apple developer team and signing.
+- 2026-12-20 — F03 Markdown toolbar: buttons now share the toolbar width, so Link is no longer hidden behind the mic button. New UI test passes.

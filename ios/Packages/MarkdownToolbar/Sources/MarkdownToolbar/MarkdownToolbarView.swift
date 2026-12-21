@@ -11,24 +11,20 @@ public struct MarkdownToolbarView<Trailing: View>: View {
 
     public var body: some View {
         HStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 2) {
-                    ForEach(MarkdownElement.allCases, id: \.self) { element in
-                        Button {
-                            onTap(element)
-                        } label: {
-                            Image(systemName: element.systemImage)
-                                .frame(width: 40, height: 40)
-                                .contentShape(Rectangle())
-                        }
-                        .accessibilityLabel(element.title)
-                    }
+            ForEach(MarkdownElement.allCases, id: \.self) { element in
+                Button {
+                    onTap(element)
+                } label: {
+                    Image(systemName: element.systemImage)
+                        .frame(minWidth: 28, maxWidth: .infinity, minHeight: 40)
+                        .contentShape(Rectangle())
                 }
-                .padding(.horizontal, 6)
+                .accessibilityLabel(element.title)
             }
             trailing
-                .padding(.trailing, 8)
+                .frame(minWidth: 28, maxWidth: .infinity, minHeight: 40)
         }
+        .padding(.horizontal, 4)
         .frame(height: 48)
         .background(.bar)
     }
