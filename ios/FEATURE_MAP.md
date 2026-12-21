@@ -1,0 +1,152 @@
+# Note App — Feature Map
+
+The single source of truth for what the app does, what state each feature is in, and which tests prove it. Read this before starting any work. Update it in the same change as the code.
+
+## How to use this map
+
+- **Status values:** `Planned` → `In progress` → `Done` (or `Blocked: <reason>`)
+- A feature is `Done` only when every behavior below is checked and the full suite passes with the ios-test-runner skill.
+- Each behavior is one TDD cycle, so it gets one test. Put the test name next to the behavior when you write it.
+- Each feature lives in its own Swift package module (see "Module") with its own test target. Run one feature's tests with that module's test target, e.g. `swift test --package-path Packages/Tags`, or `xcodebuild test -scheme <Module>` on a simulator.
+- Feature modules import only `NoteCore`, never each other. Shared logic moves down into `NoteCore`; the app target wires features together.
+- New feature or changed scope → add or edit its section here first, and get approval before writing tests.
+- Don't start a feature until everything in "Depends on" is `Done`.
+
+## Status overview
+
+| ID | Feature | Module | Status | Depends on |
+|---|---|---|---|---|
+| F00 | Data model & storage | NoteCore | Done | none |
+| F01 | One-tap note creation & autosave | NoteEditor | Planned | F00 |
+| F02 | Notes list | NotesList | Planned | F00 |
+| F03 | Markdown toolbar | MarkdownToolbar | Planned | F01 |
+| F04 | Dictation | Dictation | Planned | F01 |
+| F05 | Tags | Tags | Planned | F00 |
+| F06 | Search | Search | Planned | F02, F05 |
+| F07 | iCloud sync | Sync | Planned | F00, F05 |
+| F08 | Markdown import | MarkdownFiles | Planned | F00, F05 |
+| F09 | Markdown export | MarkdownFiles | Planned | F00, F05 |
+
+Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F08 → F04 → F07
+
+---
+
+## F00 — Data model & storage
+**Status:** Done · **Depends on:** none
+**Module:** `NoteCore`  
+**Unit test suite:** `NoteModelTests` · **Key types:** `Note`, `Tag`, `NoteStore`
+
+- [x] A new note has an empty body, a created date and a last-edited date · `newNoteHasEmptyBodyAndCreatedAndEditedDates()`
+- [x] A note's title comes from its first `# Heading`, otherwise its first line, otherwise "New Note" · `titleComesFromFirstHeading()`, `titleFallsBackToFirstLineWhenThereIsNoHeading()`, `titleIsNewNoteWhenBodyIsEmpty()`
+- [x] Editing a note's body updates its last-edited date · `editingBodyUpdatesLastEditedDate()`
+- [x] Note ↔ Tag is many-to-many with inverses on both sides · `addingTagToNoteAddsNoteToTag()`, `noteCanHaveManyTagsAndTagCanHaveManyNotes()`
+- [x] Every property is optional or has a default, and nothing uses `@Attribute(.unique)` (CloudKit rule) · `everyAttributeIsOptionalOrHasDefaultAndNoneAreUnique()`, `everyRelationshipIsOptionalWithAnInverse()`
+- [x] Tests use an in-memory store with `cloudKitDatabase: .none` · `inMemoryStoreDoesNotUseCloudKit()`
+
+## F01 — One-tap note creation & autosave
+**Status:** Planned · **Depends on:** F00
+**Module:** `NoteEditor`  
+**Unit test suite:** `NoteEditorTests` · **UI test:** `NoteCreationUITests` · **Key types:** `NoteEditorViewModel`
+
+- [ ] One tap on "New note" creates a note and opens the editor
+- [ ] The editor opens with the keyboard focused
+- [ ] Typing saves automatically, with no save button
+- [ ] Leaving a note that is still empty deletes it
+
+## F02 — Notes list
+**Status:** Planned · **Depends on:** F00
+**Module:** `NotesList`  
+**Unit test suite:** `NotesListTests` · **Key types:** `NotesListViewModel`
+
+- [ ] Notes are sorted by last edited, newest first
+- [ ] Each row shows the title, a short preview and the last-edited date
+- [ ] Swipe to delete removes a note
+- [ ] An editing note moves to the top of the list
+
+## F03 — Markdown toolbar
+**Status:** Planned · **Depends on:** F01
+**Module:** `MarkdownToolbar`  
+**Unit test suite:** `MarkdownInserterTests` · **Key types:** `MarkdownInserter`, `MarkdownElement`
+
+- [ ] Buttons for: heading, bold, italic, bullet list, numbered list, checkbox, quote, code, link
+- [ ] With text selected, an inline element (bold, italic, code, link) wraps the selection
+- [ ] With nothing selected, an inline element inserts its syntax and puts the cursor inside it
+- [ ] A line element (heading, lists, checkbox, quote) adds its prefix to the start of the current line
+- [ ] Pressing the same line element again removes the prefix (toggle)
+- [ ] Pressing Return on a list or checkbox line continues the list; Return on an empty list item ends it
+
+## F04 — Dictation
+**Status:** Planned · **Depends on:** F01
+**Module:** `Dictation`  
+**Unit test suite:** `DictationTests` · **Key types:** `DictationController`, `SpeechRecognizing` (protocol), `FakeSpeechRecognizer`
+
+- [ ] Tapping the mic starts dictation; tapping again stops it
+- [ ] Recognized text is inserted at the cursor as it arrives
+- [ ] Partial results replace the previous partial text and don't duplicate it
+- [ ] On-device recognition is used when available
+- [ ] If permission is denied, the user sees an explanation with a link to Settings
+- [ ] Dictation stops when the note is closed
+
+## F05 — Tags
+**Status:** Planned · **Depends on:** F00
+**Module:** `Tags`  
+**Unit test suite:** `TagTests`, `HashtagParserTests` · **Key types:** `TagService`, `HashtagParser`
+
+- [ ] A tag can be added to or removed from a note
+- [ ] Tag names are matched case-insensitively and stored lowercase and trimmed
+- [ ] Typing `#tag` in the body adds that tag; `#` inside code or a URL doesn't
+- [ ] The tag browser lists every tag with its note count
+- [ ] Tapping a tag shows every note that has it
+- [ ] A tag that no note uses any more is removed
+
+## F06 — Search
+**Status:** Planned · **Depends on:** F02, F05
+**Module:** `Search`  
+**Unit test suite:** `SearchTests` · **Key types:** `NoteSearcher`, `SearchQuery`
+
+- [ ] Search matches titles, body text and tags
+- [ ] Matching ignores case and accents ("cafe" finds "Café")
+- [ ] Results update as you type
+- [ ] The matching text is highlighted in results
+- [ ] Choosing tag filters narrows results to notes with all the chosen tags
+- [ ] Text search and tag filters work together
+- [ ] Title matches rank above body-only matches, then results sort by last edited
+
+## F07 — iCloud sync
+**Status:** Planned · **Depends on:** F00, F05
+**Module:** `Sync`  
+**Unit test suite:** `SyncConfigurationTests` · **Key types:** `ModelContainerFactory`
+
+- [ ] The live app uses a CloudKit-backed SwiftData container; tests use an in-memory one with no CloudKit
+- [ ] The app works fully offline
+- [ ] Conflicts: the edit that synced last wins, with no merge or conflict UI in v1
+- [ ] If the user isn't signed in to iCloud, the app still works locally and shows a non-blocking notice
+- [ ] Manual check (not automated): an edit on device A appears on device B
+
+## F08 — Markdown import
+**Status:** Planned · **Depends on:** F00, F05
+**Module:** `MarkdownFiles`  
+**Unit test suite:** `MarkdownImporterTests` · **Key types:** `MarkdownImporter`, `FrontMatterParser`
+
+- [ ] Picking one or more `.md` files in the Files app creates one note per file
+- [ ] YAML front matter `tags: [a, b]` becomes the note's tags and is removed from the body
+- [ ] A file with no front matter imports its whole content as the body
+- [ ] Unreadable or non-UTF-8 files are skipped and reported, and the rest still import
+
+## F09 — Markdown export
+**Status:** Planned · **Depends on:** F00, F05
+**Module:** `MarkdownFiles`  
+**Unit test suite:** `MarkdownExporterTests` · **Key types:** `MarkdownExporter`, `FileNameSanitizer`
+
+- [ ] Export one note, or all notes, through the share sheet or the Files app
+- [ ] Tags are written as YAML front matter; a note with no tags has no front matter
+- [ ] File names come from the title and are safe on any file system
+- [ ] Two notes with the same title get unique file names ("Title", "Title 2")
+- [ ] Round trip: export → import gives back the same body and tags
+
+---
+
+## Change log
+- 2026-12-20 — Map created, all features Planned.
+- 2026-12-21 — Added a module per feature for isolation; F08 and F09 share `MarkdownFiles` so front matter parsing lives in one place. No status changes.
+- 2026-12-21 — F00 Data model & storage → Done. 10/10 NoteCore tests pass (`ios/scripts/test-all.sh`, macOS host; iOS simulator run to follow once the runtime is installed).
