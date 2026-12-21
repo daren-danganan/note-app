@@ -27,6 +27,7 @@ The single source of truth for what the app does, what state each feature is in,
 | F07 | iCloud sync | Sync | Blocked | F00, F05 |
 | F08 | Markdown import | MarkdownFiles | Done | F00, F05 |
 | F09 | Markdown export | MarkdownFiles | Done | F00, F05 |
+| F10 | Live Markdown styling while editing | MarkdownStyling | Planned (awaiting approval) | F01, F03 |
 
 Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F08 → F04 → F07
 
@@ -194,6 +195,28 @@ Without the flag the app uses a local store and shows a dismissible notice that 
 **Known limits (v1):** tags are written in alphabetical order, so a file whose tags were in another order comes back sorted. Front matter with keys other than `tags` is kept in the body as-is and its tags are not read.
 
 
+
+## F10 — Live Markdown styling while editing
+**Status:** Planned (awaiting Daren's approval) · **Depends on:** F01, F03
+**Module:** `MarkdownStyling` (new). It turns note text into style spans; `NoteEditor` applies spans it is given and never imports this module. The span type lives in `NoteCore`, and the app target wires the two together.
+**Unit test suite:** `MarkdownStylerTests` · **UI test:** `LiveStylingUITests` · **Key types:** `MarkdownStyler`, `StyleSpan`
+
+The editor keeps the plain Markdown text (so autosave, export and round trips don't change) and draws it styled as you type. Markdown markers such as `#`, `**` and `- [ ]` stay visible but dimmed, so the cursor never jumps over hidden characters.
+
+- [ ] Headings `#` to `######` are drawn bold and larger, with the size by level · `headingsAreBoldAndSizedByLevel()`
+- [ ] `**bold**`, `*italic*` and `***both***` are drawn bold, italic or both · `boldAndItalicAreStyled()`, `boldItalicUsesBothTraits()`
+- [ ] `` `inline code` `` and fenced code blocks use a monospaced font with a tinted background, and nothing inside them is styled as Markdown · `inlineCodeIsMonospaced()`, `fencedCodeBlockIsMonospacedAndNotStyledInside()`
+- [ ] Bullet, numbered and checkbox markers are tinted; a checked `- [x]` item is drawn struck through and dimmed · `listMarkersAreTinted()`, `checkedItemsAreStruckThrough()`
+- [ ] `> quote` lines are drawn italic with a tinted bar colour · `quotesAreItalicAndTinted()`
+- [ ] `[text](url)` shows the text in the link colour and the URL dimmed · `linkTextIsTintedAndURLDimmed()`
+- [ ] `#tags` are drawn in the accent colour · `hashtagsAreTinted()`
+- [ ] Markdown markers are dimmed but stay visible · `markersAreDimmedNotHidden()`
+- [ ] Styling never changes the text, the cursor or the selection while typing · `stylingKeepsTextUnchanged()` (unit), `testTypingInAStyledNoteKeepsTheCursor()` (UI)
+- [ ] Styling shows as soon as a note opens and updates on every keystroke · `testHeadingAndBoldAreStyledWhileTyping()` (UI, with a screenshot)
+
+**Performance** (`PerformanceTests`):
+- [ ] Restyling a 10,000-word note after a keystroke stays within baseline (device budget: 16 ms, one frame) · `testRestylingATenThousandWordNote()`
+
 ---
 
 ## Performance rework (done 2026-12-21)
@@ -224,3 +247,4 @@ Without the flag the app uses a local store and shows a dismissible notice that 
 - 2026-12-21 — F06 Search: the search bar now loads on demand from a search button. New UI test passes.
 - 2026-12-21 — Brought in the project's Performance checklist (device budgets, 15% simulator baseline rule) for F01–F06, F08, F09 and proposed the performance rework. No status changes.
 - 2026-12-21 — Performance rework: all performance tests moved to the PerformanceTests plan (Release, debugger detached) with startup signposts and 15% baselines. No status changes.
+- 2026-12-21 — Added F10 Live Markdown styling while editing, Planned, waiting for Daren's approval.
