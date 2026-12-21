@@ -192,16 +192,16 @@ Without the flag the app uses a local store and shows a dismissible notice that 
 
 ## Change log
 - 2026-12-20 — Map created, all features Planned.
-- 2026-12-21 — Added a module per feature for isolation; F08 and F09 share `MarkdownFiles` so front matter parsing lives in one place. No status changes.
-- 2026-12-21 — F00 Data model & storage → Done. 10/10 NoteCore tests pass (`ios/scripts/test-all.sh`, macOS host; iOS simulator run to follow once the runtime is installed).
-- 2026-12-21 — F01 One-tap note creation & autosave → In progress. 6 unit + 2 UI tests pass on iPhone 18 Pro simulator (iOS 27.3); performance budgets still to add.
-- 2026-12-21 — F01: added 1-second autosave debounce (Daren's request). Still In progress pending performance tests.
-- 2026-12-21 — F01 One-tap note creation & autosave → Done. Full suite (24 unit + 2 UI tests) and PerformanceTests plan pass on iPhone 18 Pro simulator, iOS 27.3; launch median 359 ms.
-- 2026-12-21 — F02 Notes list → Done. 5 unit + 1 UI test pass on the simulator; scroll metric recorded with 10,000 notes.
-- 2026-12-21 — F05 Tags → Done. 12 tag tests, 1 saver hook test and 1 UI test pass on the simulator.
-- 2026-12-21 — F03 Markdown toolbar → Done. 14 inserter tests, 1 editor test, 1 UI test and 2 performance tests pass on the simulator.
-- 2026-12-21 — F06 Search → Done. 10 search tests, 1 UI test and 2 performance tests pass on the simulator.
-- 2026-12-21 — F09 Markdown export → Done. 10 export tests, 1 UI test and 1 performance test pass.
-- 2026-12-21 — F08 Markdown import → Done. 7 import tests and 1 performance test pass.
-- 2026-12-21 — F04 Dictation → Done. 9 dictation tests, 1 UI test (scripted recognizer) and 1 performance test pass; live speech still needs a manual check on a device.
-- 2026-12-21 — F07 iCloud sync → Blocked. 8 sync tests and 1 UI test pass; turning on live CloudKit needs Daren's Apple developer team and signing.
+- 2026-12-20 — Added a module per feature for isolation; F08 and F09 share `MarkdownFiles` so front matter parsing lives in one place. No status changes.
+- 2026-12-20 — F00 Data model & storage → Done. 10/10 NoteCore tests pass (`ios/scripts/test-all.sh`, macOS host; iOS simulator run to follow once the runtime is installed).
+- 2026-12-20 — F01 One-tap note creation & autosave → In progress. 6 unit + 2 UI tests pass on iPhone 18 Pro simulator (iOS 27.3); performance budgets still to add.
+- 2026-12-20 — F01: added 1-second autosave debounce (Daren's request). Still In progress pending performance tests.
+- 2026-12-20 — F01 One-tap note creation & autosave → Done. Full suite (24 unit + 2 UI tests) and PerformanceTests plan pass on iPhone 18 Pro simulator, iOS 27.3; launch median 359 ms.
+- 2026-12-20 — F02 Notes list → Done. 5 unit + 1 UI test pass on the simulator; scroll metric recorded with 10,000 notes.
+- 2026-12-20 — F05 Tags → Done. 12 tag tests, 1 saver hook test and 1 UI test pass on the simulator.
+- 2026-12-20 — F03 Markdown toolbar → Done. 14 inserter tests, 1 editor test, 1 UI test and 2 performance tests pass on the simulator.
+- 2026-12-20 — F06 Search → Done. 10 search tests, 1 UI test and 2 performance tests pass on the simulator.
+- 2026-12-20 — F09 Markdown export → Done. 10 export tests, 1 UI test and 1 performance test pass.
+- 2026-12-20 — F08 Markdown import → Done. 7 import tests and 1 performance test pass.
+- 2026-12-20 — F04 Dictation → Done. 9 dictation tests, 1 UI test (scripted recognizer) and 1 performance test pass; live speech still needs a manual check on a device.
+- 2026-12-20 — F07 iCloud sync → Blocked. 8 sync tests and 1 UI test pass; turning on live CloudKit needs Daren's Apple developer team and signing.
