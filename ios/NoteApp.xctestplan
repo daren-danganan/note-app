@@ -1,0 +1,20 @@
+{
+  "configurations": [
+    {
+      "id": "8D3B2C9A-1F4E-4A6B-9C1D-2E3F4A5B6C7D",
+      "name": "Default",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {},
+  "testTargets": [
+    {
+      "target": {
+        "containerPath": "container:NoteApp.xcodeproj",
+        "identifier": "AA0000000000000000000502",
+        "name": "NoteAppUITests"
+      }
+    }
+  ],
+  "version": 1
+}
