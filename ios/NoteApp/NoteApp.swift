@@ -5,18 +5,22 @@ import NoteEditor
 import NotesList
 import Tags
 import Dictation
+import Sync
 
 @main
 struct NoteApp: App {
     private let container: ModelContainer
+    private let syncMode: SyncMode
+    @State private var syncNotice: String?
     @State private var editor: NoteEditorViewModel
     private let list: NotesListViewModel
     @State private var dictation: DictationController
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
-        let container = AppContainer.make(arguments: ProcessInfo.processInfo.arguments)
+        let (container, syncMode) = AppContainer.make(arguments: ProcessInfo.processInfo.arguments)
         self.container = container
+        self.syncMode = syncMode
         list = NotesListViewModel(context: container.mainContext)
         _dictation = State(initialValue: DictationController(recognizer: Self.makeRecognizer()))
         _editor = State(initialValue: NoteEditorViewModel(
@@ -29,7 +33,8 @@ struct NoteApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(editor: editor, list: list, dictation: dictation)
+            RootView(editor: editor, list: list, dictation: dictation, syncNotice: $syncNotice)
+                .task { syncNotice = await Self.syncNotice(for: syncMode) }
                 .modelContainer(container)
         }
         .onChange(of: scenePhase) { _, phase in
@@ -37,6 +42,14 @@ struct NoteApp: App {
                 Task { await editor.flushPendingSave() }
             }
         }
+    }
+
+    private static func syncNotice(for mode: SyncMode) async -> String? {
+        if ProcessInfo.processInfo.arguments.contains("-uiTesting") && !ProcessInfo.processInfo.arguments.contains("-liveSync") {
+            return nil
+        }
+        let signedIn = await Task.detached(priority: .utility) { SyncNotice.isSignedInToICloud }.value
+        return SyncNotice.message(mode: mode, isSignedInToICloud: signedIn)
     }
 
     @MainActor
@@ -49,7 +62,7 @@ struct NoteApp: App {
     }
 }
 
-extension NoteEditorViewModel: DictationTarget {
+extension NoteEditorViewModel: @retroactive DictationTarget {
     public func applyDictation(_ transform: (DictationText) -> DictationText) {
         apply(transform)
     }

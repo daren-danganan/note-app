@@ -2,25 +2,39 @@ import Foundation
 import SwiftData
 import NoteCore
 import NoteCoreTestSupport
+import Sync
 
 enum AppContainer {
-    static func make(arguments: [String]) -> ModelContainer {
-        let url = storeURL(isUITesting: arguments.contains("-uiTesting"))
+    static func make(arguments: [String]) -> (container: ModelContainer, mode: SyncMode) {
+        let isUITesting = arguments.contains("-uiTesting")
+        let url = storeURL(isUITesting: isUITesting)
         if arguments.contains("-resetStore") {
             removeStore(at: url)
         }
-        let configuration = ModelConfiguration(url: url, cloudKitDatabase: .none)
         do {
-            let container = try ModelContainer(for: Schema(NoteStore.models), configurations: configuration)
+            let result: (container: ModelContainer, mode: SyncMode)
+            if isUITesting && !arguments.contains("-liveSync") {
+                result = (try ModelContainerFactory.makeLocal(storeURL: url), .localOnly)
+            } else {
+                result = ModelContainerFactory.makeLive(storeURL: url, cloudKitCapable: isCloudKitCapable)
+            }
             if let count = seedCount(in: arguments) {
                 try MainActor.assumeIsolated {
-                    try SeededNoteStore.seed(into: container.mainContext, noteCount: count)
+                    try SeededNoteStore.seed(into: result.container.mainContext, noteCount: count)
                 }
             }
-            return container
+            return result
         } catch {
             fatalError("Could not open the note store: \(error)")
         }
+    }
+
+    private static var isCloudKitCapable: Bool {
+        #if CLOUDKIT_SYNC
+        true
+        #else
+        false
+        #endif
     }
 
     private static func seedCount(in arguments: [String]) -> Int? {

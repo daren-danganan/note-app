@@ -23,7 +23,7 @@ The single source of truth for what the app does, what state each feature is in,
 | F04 | Dictation | Dictation | Done | F01 |
 | F05 | Tags | Tags | Done | F00 |
 | F06 | Search | Search | Done | F02, F05 |
-| F07 | iCloud sync | Sync | Planned | F00, F05 |
+| F07 | iCloud sync | Sync | Blocked | F00, F05 |
 | F08 | Markdown import | MarkdownFiles | Done | F00, F05 |
 | F09 | Markdown export | MarkdownFiles | Done | F00, F05 |
 
@@ -59,6 +59,7 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - [x] Cold launch median 359 ms on iPhone 18 Pro simulator (Release) · `scripts/check-launch-budget.sh` (XCUITest's own instrumentation adds ~1.5 s, so the budget is checked with a plain simulator launch; `testMeasureLaunchToFirstFrame()` records the XCTest launch metric)
 - [x] Keystroke, open and create under one frame with 10,000 notes · `testTypingStaysUnderOneFrameWithTenThousandNotes()`, `testOpeningANoteStaysUnderOneFrameWithTenThousandNotes()`, `testCreatingANewNoteStaysUnderOneFrameWithTenThousandNotes()`, `testMeasureTypingAHundredKeystrokes()`
 - [ ] Xcode baselines stored in the repo for the 10% regression rule (not yet)
+- [ ] Cold launch regressed to about 440 ms on the simulator (budget 400 ms; about 375 ms before Search). Search added about 40 ms and import, export and dictation about 20 ms; `scripts/check-launch-budget.sh` fails until this is fixed
 
 ## F02 — Notes list
 **Status:** Done · **Depends on:** F00
@@ -138,15 +139,22 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 
 
 ## F07 — iCloud sync
-**Status:** Planned · **Depends on:** F00, F05
+**Status:** Blocked · **Depends on:** F00, F05
 **Module:** `Sync`  
 **Unit test suite:** `SyncConfigurationTests` · **Key types:** `ModelContainerFactory`
 
-- [ ] The live app uses a CloudKit-backed SwiftData container; tests use an in-memory one with no CloudKit
-- [ ] The app works fully offline
-- [ ] Conflicts: the edit that synced last wins, with no merge or conflict UI in v1
-- [ ] If the user isn't signed in to iCloud, the app still works locally and shows a non-blocking notice
+- [x] The live app uses a CloudKit-backed SwiftData container; tests use an in-memory one with no CloudKit · `liveConfigurationUsesThePrivateCloudKitDatabase()`, `testsUseAnInMemoryStoreWithNoCloudKit()`
+- [x] The app works fully offline · `liveStoreIsOnDiskSoTheAppWorksOffline()`, `whenCloudKitIsUnavailableTheAppFallsBackToALocalStore()`, `withoutTheICloudCapabilityTheAppUsesALocalStore()`, `testAppStillWorksWithoutICloud()`
+- [x] Conflicts: the edit that synced last wins, with no merge or conflict UI in v1 · `laterSaveWinsWhenTheSameNoteIsEditedTwice()`
+- [x] If the user isn't signed in to iCloud, the app still works locally and shows a non-blocking notice · `signedOutUserSeesANonBlockingNotice()`, `signedInUserWithSyncSeesNoNotice()`
 - [ ] Manual check (not automated): an edit on device A appears on device B
+
+**Blocked on Daren:** all code and tests are in place, but live iCloud needs an Apple developer team. To turn it on:
+1. In Xcode, select the NoteApp target → Signing & Capabilities, and pick your team.
+2. Add the iCloud capability with CloudKit and the container `iCloud.com.darendanganan.NoteApp` (the file `NoteApp.entitlements` already lists it), plus Background Modes → Remote notifications.
+3. Add `CLOUDKIT_SYNC` to Active Compilation Conditions for the NoteApp target.
+Without the flag the app uses a local store and shows a dismissible notice that sync is off. Simulator UI tests always run with a local store and never touch iCloud.
+
 
 ## F08 — Markdown import
 **Status:** Done · **Depends on:** F00, F05
@@ -196,3 +204,4 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - 2026-12-21 — F09 Markdown export → Done. 10 export tests, 1 UI test and 1 performance test pass.
 - 2026-12-21 — F08 Markdown import → Done. 7 import tests and 1 performance test pass.
 - 2026-12-21 — F04 Dictation → Done. 9 dictation tests, 1 UI test (scripted recognizer) and 1 performance test pass; live speech still needs a manual check on a device.
+- 2026-12-21 — F07 iCloud sync → Blocked. 8 sync tests and 1 UI test pass; turning on live CloudKit needs Daren's Apple developer team and signing.

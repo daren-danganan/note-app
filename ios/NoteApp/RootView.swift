@@ -8,6 +8,7 @@ import MarkdownToolbar
 import Search
 import MarkdownFiles
 import Dictation
+import Sync
 
 enum Route: Hashable {
     case editor
@@ -19,6 +20,7 @@ struct RootView: View {
     @Bindable var editor: NoteEditorViewModel
     let list: NotesListViewModel
     let dictation: DictationController
+    @Binding var syncNotice: String?
     @State private var path: [Route] = []
     @State private var isEditingTags = false
     @State private var search = SearchViewModel()
@@ -30,6 +32,11 @@ struct RootView: View {
     var body: some View {
         NavigationStack(path: $path) {
             SearchableNotes(list: list, search: search, onOpen: open, onOpenID: open)
+                .safeAreaInset(edge: .bottom) {
+                    if let syncNotice {
+                        SyncNoticeBanner(message: syncNotice)
+                    }
+                }
                 .searchable(text: $search.text, prompt: "Search notes and tags")
                 .onChange(of: search.text) { old, new in
                     if old.isEmpty && !new.isEmpty {

@@ -16,6 +16,7 @@
 		AA0000000000000000000107 /* Search in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000307 /* Search */; };
 		AA0000000000000000000108 /* MarkdownFiles in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000308 /* MarkdownFiles */; };
 		AA0000000000000000000109 /* Dictation in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000309 /* Dictation */; };
+		AA0000000000000000000110 /* Sync in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000310 /* Sync */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -75,6 +76,7 @@
 				AA0000000000000000000102 /* NoteEditor in Frameworks */,
 				AA0000000000000000000103 /* NotesList in Frameworks */,
 				AA0000000000000000000104 /* NoteCoreTestSupport in Frameworks */,
+				AA0000000000000000000110 /* Sync in Frameworks */,
 				AA0000000000000000000109 /* Dictation in Frameworks */,
 				AA0000000000000000000108 /* MarkdownFiles in Frameworks */,
 				AA0000000000000000000107 /* Search in Frameworks */,
@@ -165,6 +167,7 @@
 				AA0000000000000000000307 /* Search */,
 				AA0000000000000000000308 /* MarkdownFiles */,
 				AA0000000000000000000309 /* Dictation */,
+				AA0000000000000000000310 /* Sync */,
 			);
 			productName = NoteApp;
 			productReference = AA0000000000000000000601 /* NoteApp.app */;
@@ -234,6 +237,7 @@
 				AA0000000000000000001307 /* XCLocalSwiftPackageReference "Packages/Search" */,
 				AA0000000000000000001308 /* XCLocalSwiftPackageReference "Packages/MarkdownFiles" */,
 				AA0000000000000000001309 /* XCLocalSwiftPackageReference "Packages/Dictation" */,
+				AA0000000000000000001310 /* XCLocalSwiftPackageReference "Packages/Sync" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AA0000000000000000000902 /* Products */;
@@ -380,6 +384,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Notes;
+				INFOPLIST_KEY_UIBackgroundModes = "remote-notification";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Notes uses the microphone so you can dictate into a note.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Notes turns your speech into text at the cursor, on your device when possible.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -402,6 +407,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Notes;
+				INFOPLIST_KEY_UIBackgroundModes = "remote-notification";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Notes uses the microphone so you can dictate into a note.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Notes turns your speech into text at the cursor, on your device when possible.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -518,6 +524,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/Dictation;
 		};
+		AA0000000000000000001310 /* XCLocalSwiftPackageReference "Packages/Sync" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Sync;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -556,6 +566,10 @@
 		AA0000000000000000000309 /* Dictation */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Dictation;
+		};
+		AA0000000000000000000310 /* Sync */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Sync;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

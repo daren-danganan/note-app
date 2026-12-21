@@ -5,8 +5,9 @@ import Speech
 
 @MainActor
 public final class AppleSpeechRecognizer: SpeechRecognizing {
-    private let recognizer = SFSpeechRecognizer(locale: .current)
-    private let audioEngine = AVAudioEngine()
+    private lazy var recognizer = SFSpeechRecognizer(locale: .current)
+    private lazy var audioEngine = AVAudioEngine()
+    private var isRunning = false
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
 
@@ -47,6 +48,7 @@ public final class AppleSpeechRecognizer: SpeechRecognizing {
         }
         audioEngine.prepare()
         try audioEngine.start()
+        isRunning = true
 
         let (stream, continuation) = AsyncStream<SpeechResult>.makeStream()
         task = recognizer.recognitionTask(with: request) { result, error in
@@ -61,6 +63,8 @@ public final class AppleSpeechRecognizer: SpeechRecognizing {
     }
 
     public func stop() {
+        guard isRunning else { return }
+        isRunning = false
         audioEngine.stop()
         audioEngine.inputNode.removeTap(onBus: 0)
         request?.endAudio()
