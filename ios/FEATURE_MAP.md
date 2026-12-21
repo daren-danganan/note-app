@@ -17,7 +17,7 @@ The single source of truth for what the app does, what state each feature is in,
 | ID | Feature | Module | Status | Depends on |
 |---|---|---|---|---|
 | F00 | Data model & storage | NoteCore | Done | none |
-| F01 | One-tap note creation & autosave | NoteEditor | Planned | F00 |
+| F01 | One-tap note creation & autosave | NoteEditor | In progress | F00 |
 | F02 | Notes list | NotesList | Planned | F00 |
 | F03 | Markdown toolbar | MarkdownToolbar | Planned | F01 |
 | F04 | Dictation | Dictation | Planned | F01 |
@@ -44,14 +44,14 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - [x] Tests use an in-memory store with `cloudKitDatabase: .none` · `inMemoryStoreDoesNotUseCloudKit()`
 
 ## F01 — One-tap note creation & autosave
-**Status:** Planned · **Depends on:** F00
+**Status:** In progress · **Depends on:** F00
 **Module:** `NoteEditor`  
 **Unit test suite:** `NoteEditorTests` · **UI test:** `NoteCreationUITests` · **Key types:** `NoteEditorViewModel`
 
-- [ ] One tap on "New note" creates a note and opens the editor
-- [ ] The editor opens with the keyboard focused
-- [ ] Typing saves automatically, with no save button
-- [ ] Leaving a note that is still empty deletes it
+- [x] One tap on "New note" creates a note and opens the editor · `tappingNewNoteCreatesNoteAndOpensIt()`
+- [x] The editor opens with the keyboard focused · `newNoteEditorRequestsKeyboardFocus()`, `testTappingNewNoteOpensEditorWithKeyboardShown()`
+- [x] Typing saves automatically, with no save button · `typingSavesTheNoteWithoutASaveAction()`, `testTypedTextIsStillThereAfterRelaunch()`
+- [x] Leaving a note that is still empty deletes it · `leavingAnEmptyNoteDeletesIt()`, `leavingANoteWithOnlyWhitespaceDeletesIt()`, `leavingANoteWithTextKeepsIt()`
 
 ## F02 — Notes list
 **Status:** Planned · **Depends on:** F00
@@ -150,3 +150,4 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - 2026-12-20 — Map created, all features Planned.
 - 2026-12-21 — Added a module per feature for isolation; F08 and F09 share `MarkdownFiles` so front matter parsing lives in one place. No status changes.
 - 2026-12-21 — F00 Data model & storage → Done. 10/10 NoteCore tests pass (`ios/scripts/test-all.sh`, macOS host; iOS simulator run to follow once the runtime is installed).
+- 2026-12-21 — F01 One-tap note creation & autosave → In progress. 6 unit + 2 UI tests pass on iPhone 18 Pro simulator (iOS 27.3); performance budgets still to add.
