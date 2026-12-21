@@ -46,4 +46,27 @@ final class LiveStylingUITests: XCTestCase {
 
         XCTAssertEqual(editor.value as? String, "# Plan\nship **it** today now")
     }
+
+    @MainActor
+    func testTappingACheckboxTogglesIt() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-resetStore"]
+        app.launch()
+        app.buttons["newNoteButton"].tap()
+        let editor = app.textViews["noteEditor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        editor.typeText("# Shopping\n- [ ] milk\n\nnotes")
+        attachScreenshot(app, named: "Unchecked checkbox")
+
+        let checkbox = editor.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 26, dy: 58))
+        checkbox.tap()
+        XCTAssertEqual(editor.value as? String, "# Shopping\n- [x] milk\nnotes")
+        attachScreenshot(app, named: "Checked after a tap")
+
+        editor.typeText("!")
+        XCTAssertEqual(editor.value as? String, "# Shopping\n- [x] milk\nnotes!")
+
+        checkbox.tap()
+        XCTAssertEqual(editor.value as? String, "# Shopping\n- [ ] milk\nnotes!")
+    }
 }

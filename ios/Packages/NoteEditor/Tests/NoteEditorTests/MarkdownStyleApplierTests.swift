@@ -53,5 +53,13 @@ import NoteEditor
         #expect(result.attribute(.markdownHidden, at: 0, effectiveRange: nil) == nil)
         #expect(font(in: result, at: 16)?.fontDescriptor.symbolicTraits.contains(.traitBold) == false)
     }
+
+    @Test func checkboxesAreMarkedForDrawingWithTheirTextHidden() {
+        let result = storage(with: [StyleSpan(.checkbox(checked: true), NSRange(location: 8, length: 4))])
+
+        #expect(result.attribute(.markdownCheckbox, at: 9, effectiveRange: nil) as? Bool == true)
+        #expect(result.attribute(.foregroundColor, at: 9, effectiveRange: nil) as? UIColor == .clear)
+        #expect(result.attribute(.markdownCheckbox, at: 13, effectiveRange: nil) == nil)
+    }
 }
 #endif

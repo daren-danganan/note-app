@@ -104,7 +104,7 @@ private struct Parser {
             add(.quote, start + 2, end)
             styleInline(start + 2, end, hidden: hidden)
         } else if let (length, checked) = checkboxPrefix(start, end) {
-            add(.listMarker, start, start + length)
+            add(hidden ? .checkbox(checked: checked) : .listMarker, start, start + length)
             if checked { add(.checkedItem, start + length, end) }
             styleInline(start + length, end, hidden: hidden)
         } else if let length = listPrefix(start, end) {

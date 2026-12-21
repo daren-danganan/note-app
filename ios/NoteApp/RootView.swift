@@ -118,7 +118,7 @@ struct RootView: View {
     private func destination(for route: Route) -> some View {
         switch route {
         case .editor:
-            NoteEditorView(editor: editor, onReturn: MarkdownInserter.returnPressed, styleProvider: MarkdownStyler.spans) {
+            NoteEditorView(editor: editor, onReturn: MarkdownInserter.returnPressed, styleProvider: MarkdownStyler.spans, onCheckboxTap: CheckboxToggle.toggle) {
                 MarkdownToolbarView { element in
                     editor.apply { MarkdownInserter.apply(element, to: $0) }
                 } trailing: {

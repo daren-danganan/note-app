@@ -2,12 +2,14 @@ import Foundation
 import NoteCore
 
 public typealias StyleProvider = @MainActor (String, NSRange) -> [StyleSpan]
+public typealias CheckboxTapHandler = (TextEditState, Int) -> TextEditState?
 
 #if os(iOS)
 import UIKit
 
 extension NSAttributedString.Key {
     public static let markdownHidden = NSAttributedString.Key("NoteAppMarkdownHidden")
+    public static let markdownCheckbox = NSAttributedString.Key("NoteAppMarkdownCheckbox")
 }
 
 @MainActor
@@ -47,6 +49,8 @@ public enum MarkdownStyleApplier {
                 .font: UIFont.monospacedSystemFont(ofSize: body.pointSize * 0.92, weight: .regular),
                 .backgroundColor: UIColor.secondarySystemFill
             ], range: range)
+        case .checkbox(let checked):
+            storage.addAttributes([.markdownCheckbox: checked, .foregroundColor: UIColor.clear], range: range)
         case .listMarker:
             storage.addAttribute(.foregroundColor, value: UIColor.tintColor, range: range)
         case .checkedItem:
@@ -77,6 +81,36 @@ public enum MarkdownStyleApplier {
             guard let descriptor = font.fontDescriptor.withSymbolicTraits(traits) else { return }
             storage.addAttribute(.font, value: UIFont(descriptor: descriptor, size: font.pointSize), range: subrange)
         }
+    }
+}
+
+final class MarkdownLayoutManager: NSLayoutManager {
+    override func drawGlyphs(forGlyphRange glyphsToShow: NSRange, at origin: CGPoint) {
+        super.drawGlyphs(forGlyphRange: glyphsToShow, at: origin)
+        guard let storage = textStorage, let container = textContainers.first else { return }
+        let characters = characterRange(forGlyphRange: glyphsToShow, actualGlyphRange: nil)
+        storage.enumerateAttribute(.markdownCheckbox, in: characters) { value, range, _ in
+            guard let checked = value as? Bool else { return }
+            let box = checkboxRect(for: range, in: container).offsetBy(dx: origin.x, dy: origin.y)
+            CheckboxIcon.image(checked: checked, side: box.height).draw(in: box)
+        }
+    }
+
+    func checkboxRect(for range: NSRange, in container: NSTextContainer) -> CGRect {
+        let glyphs = glyphRange(forCharacterRange: NSRange(location: range.location, length: max(range.length - 1, 1)), actualCharacterRange: nil)
+        let bounds = boundingRect(forGlyphRange: glyphs, in: container)
+        let side = min(bounds.height * 0.95, max(bounds.width, bounds.height))
+        return CGRect(x: bounds.minX, y: bounds.midY - side / 2, width: side, height: side)
+    }
+}
+
+enum CheckboxIcon {
+    static func image(checked: Bool, side: CGFloat) -> UIImage {
+        let configuration = UIImage.SymbolConfiguration(pointSize: side * 0.8, weight: .regular)
+        let name = checked ? "checkmark.circle.fill" : "circle"
+        let color: UIColor = checked ? .tintColor : .secondaryLabel
+        let image = UIImage(systemName: name, withConfiguration: configuration) ?? UIImage()
+        return image.withTintColor(color, renderingMode: .alwaysOriginal)
     }
 }
 

@@ -71,7 +71,6 @@ import MarkdownStyling
 
         #expect(result.contains(StyleSpan(.listMarker, range(of: "- ", in: text))))
         #expect(result.contains(StyleSpan(.listMarker, range(of: "1. ", in: text))))
-        #expect(result.contains(StyleSpan(.listMarker, range(of: "- [ ] ", in: text))))
         #expect(!result.contains { $0.style == .marker(hidden: true) })
     }
 
@@ -151,5 +150,23 @@ import MarkdownStyling
 
         #expect(first.allSatisfy { $0.range.location >= 0 && NSMaxRange($0.range) <= length && $0.range.length > 0 })
         #expect(spans(text) == first)
+    }
+
+    @Test func checkboxesAwayFromTheCursorAreDrawnAsCheckboxes() {
+        let text = "- [ ] milk\n- [x] eggs\n- [X] jam\nend"
+        let result = spans(text)
+
+        #expect(result.contains(StyleSpan(.checkbox(checked: false), range(of: "- [ ] ", in: text))))
+        #expect(result.contains(StyleSpan(.checkbox(checked: true), range(of: "- [x] ", in: text))))
+        #expect(result.contains(StyleSpan(.checkbox(checked: true), range(of: "- [X] ", in: text))))
+        #expect(!result.contains { $0.style == .listMarker })
+    }
+
+    @Test func checkboxOnTheCursorLineStaysRawText() {
+        let text = "- [ ] milk\nend"
+        let result = spans(text, cursor: NSRange(location: 3, length: 0))
+
+        #expect(result.contains(StyleSpan(.listMarker, range(of: "- [ ] ", in: text))))
+        #expect(!result.contains { if case .checkbox = $0.style { return true } else { return false } })
     }
 }

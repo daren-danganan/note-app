@@ -8,16 +8,19 @@ public struct NoteEditorView<Accessory: View>: View {
     private let accessory: Accessory
     private let onReturn: ReturnKeyHandler?
     private let styleProvider: StyleProvider?
+    private let onCheckboxTap: CheckboxTapHandler?
 
     public init(
         editor: NoteEditorViewModel,
         onReturn: ReturnKeyHandler? = nil,
         styleProvider: StyleProvider? = nil,
+        onCheckboxTap: CheckboxTapHandler? = nil,
         @ViewBuilder accessory: () -> Accessory
     ) {
         self.editor = editor
         self.onReturn = onReturn
         self.styleProvider = styleProvider
+        self.onCheckboxTap = onCheckboxTap
         self.accessory = accessory()
     }
 
@@ -33,7 +36,7 @@ public struct NoteEditorView<Accessory: View>: View {
     @ViewBuilder
     private var textArea: some View {
         #if os(iOS)
-        MarkdownTextView(editor: editor, onReturn: onReturn, styleProvider: styleProvider, accessory: accessory)
+        MarkdownTextView(editor: editor, onReturn: onReturn, styleProvider: styleProvider, onCheckboxTap: onCheckboxTap, accessory: accessory)
             .ignoresSafeArea(.keyboard, edges: .bottom)
         #else
         TextEditor(text: Binding(get: { editor.text }, set: { editor.bodyChanged(to: $0) }))

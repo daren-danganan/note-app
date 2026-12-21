@@ -8,6 +8,7 @@ public struct StyleSpan: Equatable, Sendable {
         case code
         case codeBlock
         case listMarker
+        case checkbox(checked: Bool)
         case checkedItem
         case quote
         case link

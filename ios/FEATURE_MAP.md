@@ -216,6 +216,13 @@ The note stays plain Markdown underneath, so autosave, export and round trips do
 - [x] Styling never changes the text, the cursor or the selection · `stylingKeepsTextUnchanged()` (unit), `testTypingInAStyledNoteKeepsTheCursor()` (UI)
 - [x] Styling shows as soon as a note opens and updates on every keystroke · `testHeadingAndBoldAreStyledWhileTyping()` (UI, with screenshots of a hidden and a revealed line)
 
+### Checkboxes (added 2026-12-21, approved by Daren)
+On lines away from the cursor, `- [ ]` is drawn as an empty circle and `- [x]` / `- [X]` as a filled checkmark. Tapping the icon toggles it in the text without moving the cursor or opening the keyboard. On the line being edited, the raw `- [ ]` shows, like other markers.
+
+- [x] Checkbox markers away from the cursor line are drawn as checkboxes, checked or not · `checkboxesAwayFromTheCursorAreDrawnAsCheckboxes()`, `checkboxOnTheCursorLineStaysRawText()`
+- [x] Tapping toggles `[ ]` to `[x]` and back, keeping the rest of the text and the cursor · `togglingAnUncheckedBoxChecksIt()`, `togglingACheckedBoxUnchecksIt()`, `togglingKeepsTheSelection()`, `togglingOutsideACheckboxDoesNothing()`
+- [x] The editor draws the icons and a tap on one toggles it · `checkboxesAreMarkedForDrawingWithTheirTextHidden()` (unit), `testTappingACheckboxTogglesIt()` (UI, with screenshots)
+
 **Performance** (`PerformanceTests`):
 - [x] Restyling a 10,000-word note after a keystroke stays within baseline (device budget: 16 ms, one frame) · `testRestylingATenThousandWordNote()`: 20 restyles in about 7.7 ms (about 0.4 ms each) on the simulator
 
@@ -254,3 +261,5 @@ The note stays plain Markdown underneath, so autosave, export and round trips do
 - 2026-12-21 — F10 Live Markdown styling → Done (full suite passed: 120 unit tests, 13 UI tests).
 - 2026-12-21 — Daren decided not to test iCloud sync against a real iCloud account (it needs the paid Apple Developer Program). F07 stays Blocked; it is covered only by tests using in-memory stores.
 - 2026-12-21 — F05 performance: hashtag parsing rewritten as a single pass, about 30 ms → 4.2 ms on a 10,000-word note, now within the 16 ms budget. No status change.
+- 2026-12-21 — F10 scope extended with real, tappable checkboxes (approved by Daren) → In progress.
+- 2026-12-21 — F10 with tappable checkboxes → Done (full suite passed: 135 unit tests, 14 UI tests).
