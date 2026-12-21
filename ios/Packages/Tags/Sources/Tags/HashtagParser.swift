@@ -1,4 +1,5 @@
 import Foundation
+import NoteCore
 
 public enum HashtagParser {
     nonisolated(unsafe) private static let fencedCode = /```[\s\S]*?(```|$)/
@@ -19,15 +20,5 @@ public enum HashtagParser {
 
     private static func isURL(_ token: Substring) -> Bool {
         token.contains("://") || token.hasPrefix("www.") || token.contains("/")
-    }
-}
-
-public enum TagName {
-    public static func normalized(_ name: String) -> String {
-        var trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        while trimmed.hasPrefix("#") {
-            trimmed.removeFirst()
-        }
-        return trimmed.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 }

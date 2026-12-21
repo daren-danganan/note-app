@@ -6,6 +6,7 @@ import NotesList
 import Tags
 import MarkdownToolbar
 import Search
+import MarkdownFiles
 
 enum Route: Hashable {
     case editor
@@ -19,6 +20,8 @@ struct RootView: View {
     @State private var path: [Route] = []
     @State private var isEditingTags = false
     @State private var search = SearchViewModel()
+    @State private var transfers = FileTransfers()
+    @State private var isImporting = false
     @Environment(\.modelContext) private var context
     private let reportsLaunchTime = ProcessInfo.processInfo.arguments.contains("-reportLaunchTime")
 
@@ -46,6 +49,23 @@ struct RootView: View {
                         }
                         .accessibilityIdentifier("tagBrowserButton")
                     }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            Button {
+                                isImporting = true
+                            } label: {
+                                Label("Import Markdown files", systemImage: "square.and.arrow.down")
+                            }
+                            Button {
+                                Task { await transfers.export(allNotes()) }
+                            } label: {
+                                Label("Export all notes", systemImage: "square.and.arrow.up")
+                            }
+                        } label: {
+                            Label("More", systemImage: "ellipsis.circle")
+                        }
+                        .accessibilityIdentifier("moreMenu")
+                    }
                     ToolbarItem(placement: .primaryAction) {
                         Button(action: createNote) {
                             Label("New note", systemImage: "square.and.pencil")
@@ -56,6 +76,12 @@ struct RootView: View {
                 .navigationDestination(for: Route.self) { route in
                     destination(for: route)
                 }
+        }
+        .modifier(FileTransferOverlay(transfers: transfers))
+        .fileImporter(isPresented: $isImporting, allowedContentTypes: FileTransfers.markdownTypes, allowsMultipleSelection: true) { result in
+            if case .success(let urls) = result {
+                Task { await transfers.importFiles(urls, into: context) }
+            }
         }
     }
 
@@ -69,6 +95,19 @@ struct RootView: View {
                 }
             }
                 .toolbar {
+                    ToolbarItem(placement: .secondaryAction) {
+                        Button {
+                            Task {
+                                await editor.flushPendingSave()
+                                if let note = editor.openNote {
+                                    await transfers.export([note])
+                                }
+                            }
+                        } label: {
+                            Label("Export note", systemImage: "square.and.arrow.up")
+                        }
+                        .accessibilityIdentifier("exportNoteButton")
+                    }
                     ToolbarItem(placement: .primaryAction) {
                         Button {
                             isEditingTags = true
@@ -88,6 +127,10 @@ struct RootView: View {
         case .tag(let name):
             TaggedNotesView(name: name, onOpen: open)
         }
+    }
+
+    private func allNotes() -> [Note] {
+        (try? context.fetch(FetchDescriptor<Note>(sortBy: [SortDescriptor(\.lastEditedAt, order: .reverse)]))) ?? []
     }
 
     private func createNote() {

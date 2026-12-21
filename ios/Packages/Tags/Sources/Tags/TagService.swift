@@ -23,7 +23,7 @@ public struct TagService {
         let normalized = TagName.normalized(name)
         guard !normalized.isEmpty else { return }
         if note.tags?.contains(where: { $0.name == normalized }) == true { return }
-        let tag = try existingTag(named: normalized) ?? insertTag(named: normalized)
+        let tag = try TagLookup.findOrInsert(named: normalized, in: context)
         note.tags = (note.tags ?? []) + [tag]
         try context.save()
     }
@@ -48,7 +48,7 @@ public struct TagService {
     }
 
     public func notes(taggedWith name: String) throws -> [Note] {
-        guard let tag = try existingTag(named: TagName.normalized(name)) else { return [] }
+        guard let tag = try TagLookup.existing(named: name, in: context) else { return [] }
         return (tag.notes ?? []).sorted { $0.lastEditedAt > $1.lastEditedAt }
     }
 
@@ -57,17 +57,5 @@ public struct TagService {
         guard !unused.isEmpty else { return }
         unused.forEach(context.delete)
         try context.save()
-    }
-
-    private func existingTag(named name: String) throws -> Tag? {
-        var descriptor = FetchDescriptor<Tag>(predicate: #Predicate { $0.name == name })
-        descriptor.fetchLimit = 1
-        return try context.fetch(descriptor).first
-    }
-
-    private func insertTag(named name: String) -> Tag {
-        let tag = Tag(name: name)
-        context.insert(tag)
-        return tag
     }
 }

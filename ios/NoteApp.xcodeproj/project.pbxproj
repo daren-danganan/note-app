@@ -14,6 +14,7 @@
 		AA0000000000000000000105 /* Tags in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000305 /* Tags */; };
 		AA0000000000000000000106 /* MarkdownToolbar in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000306 /* MarkdownToolbar */; };
 		AA0000000000000000000107 /* Search in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000307 /* Search */; };
+		AA0000000000000000000108 /* MarkdownFiles in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000308 /* MarkdownFiles */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,6 +74,7 @@
 				AA0000000000000000000102 /* NoteEditor in Frameworks */,
 				AA0000000000000000000103 /* NotesList in Frameworks */,
 				AA0000000000000000000104 /* NoteCoreTestSupport in Frameworks */,
+				AA0000000000000000000108 /* MarkdownFiles in Frameworks */,
 				AA0000000000000000000107 /* Search in Frameworks */,
 				AA0000000000000000000106 /* MarkdownToolbar in Frameworks */,
 				AA0000000000000000000105 /* Tags in Frameworks */,
@@ -159,6 +161,7 @@
 				AA0000000000000000000305 /* Tags */,
 				AA0000000000000000000306 /* MarkdownToolbar */,
 				AA0000000000000000000307 /* Search */,
+				AA0000000000000000000308 /* MarkdownFiles */,
 			);
 			productName = NoteApp;
 			productReference = AA0000000000000000000601 /* NoteApp.app */;
@@ -226,6 +229,7 @@
 				AA0000000000000000001305 /* XCLocalSwiftPackageReference "Packages/Tags" */,
 				AA0000000000000000001306 /* XCLocalSwiftPackageReference "Packages/MarkdownToolbar" */,
 				AA0000000000000000001307 /* XCLocalSwiftPackageReference "Packages/Search" */,
+				AA0000000000000000001308 /* XCLocalSwiftPackageReference "Packages/MarkdownFiles" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AA0000000000000000000902 /* Products */;
@@ -498,6 +502,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/Search;
 		};
+		AA0000000000000000001308 /* XCLocalSwiftPackageReference "Packages/MarkdownFiles" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MarkdownFiles;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -528,6 +536,10 @@
 		AA0000000000000000000307 /* Search */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Search;
+		};
+		AA0000000000000000000308 /* MarkdownFiles */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MarkdownFiles;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

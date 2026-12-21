@@ -24,8 +24,8 @@ The single source of truth for what the app does, what state each feature is in,
 | F05 | Tags | Tags | Done | F00 |
 | F06 | Search | Search | Done | F02, F05 |
 | F07 | iCloud sync | Sync | Planned | F00, F05 |
-| F08 | Markdown import | MarkdownFiles | Planned | F00, F05 |
-| F09 | Markdown export | MarkdownFiles | Planned | F00, F05 |
+| F08 | Markdown import | MarkdownFiles | Done | F00, F05 |
+| F09 | Markdown export | MarkdownFiles | Done | F00, F05 |
 
 Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F08 → F04 → F07
 
@@ -144,25 +144,36 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - [ ] Manual check (not automated): an edit on device A appears on device B
 
 ## F08 — Markdown import
-**Status:** Planned · **Depends on:** F00, F05
+**Status:** Done · **Depends on:** F00, F05
 **Module:** `MarkdownFiles`  
 **Unit test suite:** `MarkdownImporterTests` · **Key types:** `MarkdownImporter`, `FrontMatterParser`
 
-- [ ] Picking one or more `.md` files in the Files app creates one note per file
-- [ ] YAML front matter `tags: [a, b]` becomes the note's tags and is removed from the body
-- [ ] A file with no front matter imports its whole content as the body
-- [ ] Unreadable or non-UTF-8 files are skipped and reported, and the rest still import
+- [x] Picking one or more `.md` files in the Files app creates one note per file · `importingSeveralFilesCreatesOneNotePerFile()`, `importedTagsReuseExistingTags()`
+- [x] YAML front matter `tags: [a, b]` becomes the note's tags and is removed from the body · `frontMatterTagsAreReadAndRemovedFromTheBody()`, `frontMatterTagsCanBeAYAMLList()`
+- [x] A file with no front matter imports its whole content as the body · `fileWithoutFrontMatterImportsItsWholeContent()`
+- [x] Unreadable or non-UTF-8 files are skipped and reported, and the rest still import · `unreadableFilesAreSkippedAndReported()`, `nonUTF8FilesAreSkippedAndReported()`
+
+**Performance budget:** importing 1,000 files takes under 5 seconds and shows progress.
+- [x] About 0.7 s for 1,000 files, progress reported per file · `testImportingAThousandFilesTakesUnderFiveSecondsWithProgress()`
+- [ ] The Files picker itself is not UI-tested (system picker); import is covered by unit tests with a fake file reader
+
 
 ## F09 — Markdown export
-**Status:** Planned · **Depends on:** F00, F05
+**Status:** Done · **Depends on:** F00, F05
 **Module:** `MarkdownFiles`  
 **Unit test suite:** `MarkdownExporterTests` · **Key types:** `MarkdownExporter`, `FileNameSanitizer`
 
-- [ ] Export one note, or all notes, through the share sheet or the Files app
-- [ ] Tags are written as YAML front matter; a note with no tags has no front matter
-- [ ] File names come from the title and are safe on any file system
-- [ ] Two notes with the same title get unique file names ("Title", "Title 2")
-- [ ] Round trip: export → import gives back the same body and tags
+- [x] Export one note, or all notes, through the share sheet or the Files app · `exportingAllNotesWritesOneFilePerNote()`, `exportingOneNoteWritesOneFile()`, `testExportAllNotesOpensTheShareSheet()`
+- [x] Tags are written as YAML front matter; a note with no tags has no front matter · `exportingANoteWithTagsWritesFrontMatter()`, `exportingANoteWithoutTagsHasNoFrontMatter()`
+- [x] File names come from the title and are safe on any file system · `fileNameComesFromTheTitle()`, `fileNamesAreSafeOnAnyFileSystem()`, `reservedAndEmptyNamesGetSafeFallbacks()`
+- [x] Two notes with the same title get unique file names ("Title", "Title 2") · `notesWithTheSameTitleGetUniqueFileNames()`
+- [x] Round trip: export → import gives back the same body and tags · `exportThenImportGivesBackTheSameBodyAndTags()`, `importThenExportKeepsTheFileContent()`
+
+**Performance budget:** exporting 1,000 notes takes under 5 seconds and shows progress.
+- [x] About 0.5 s for 1,000 notes, progress reported per file · `testExportingAThousandNotesTakesUnderFiveSecondsWithProgress()`
+
+**Known limits (v1):** tags are written in alphabetical order, so a file whose tags were in another order comes back sorted. Front matter with keys other than `tags` is kept in the body as-is and its tags are not read.
+
 
 ---
 
@@ -177,3 +188,5 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 - 2026-12-21 — F05 Tags → Done. 12 tag tests, 1 saver hook test and 1 UI test pass on the simulator.
 - 2026-12-21 — F03 Markdown toolbar → Done. 14 inserter tests, 1 editor test, 1 UI test and 2 performance tests pass on the simulator.
 - 2026-12-21 — F06 Search → Done. 10 search tests, 1 UI test and 2 performance tests pass on the simulator.
+- 2026-12-21 — F09 Markdown export → Done. 10 export tests, 1 UI test and 1 performance test pass.
+- 2026-12-21 — F08 Markdown import → Done. 7 import tests and 1 performance test pass.
