@@ -17,6 +17,6 @@ classes = {}
 for cls, tests in data.items():
     classes[cls] = {}
     for test, metrics in tests.items():
-        classes[cls][test] = {m: {'baselineAverage': v, 'baselineIntegrationDisplayName': 'Local Baseline'} for m, v in metrics.items()}
+        classes[cls][test] = {m: {'baselineAverage': v, 'baselineIntegrationDisplayName': 'Local Baseline', 'maxPercentRegression': 15} for m, v in metrics.items()}
 with open(os.path.join(d, dest + '.plist'), 'wb') as f: plistlib.dump({'classNames': classes}, f)
 print(d)

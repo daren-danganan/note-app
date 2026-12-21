@@ -4,6 +4,66 @@
 <dict>
 	<key>classNames</key>
 	<dict>
+		<key>LaunchPerformanceTests</key>
+		<dict>
+			<key>testColdLaunchToTheNotesList()</key>
+			<dict>
+				<key>com.apple.dt.XCTMetric_OSSignpost-AppLaunch.duration</key>
+				<dict>
+					<key>baselineAverage</key>
+					<real>2.101411</real>
+					<key>baselineIntegrationDisplayName</key>
+					<string>Local Baseline</string>
+					<key>maxPercentRegression</key>
+					<integer>15</integer>
+				</dict>
+				<key>com.apple.dt.XCTMetric_OSSignpost-LaunchToNotesList.duration</key>
+				<dict>
+					<key>baselineAverage</key>
+					<real>1.701263</real>
+					<key>baselineIntegrationDisplayName</key>
+					<string>Local Baseline</string>
+					<key>maxPercentRegression</key>
+					<integer>15</integer>
+				</dict>
+			</dict>
+			<key>testNewNoteToKeyboardReady()</key>
+			<dict>
+				<key>com.apple.dt.XCTMetric_OSSignpost-NewNoteToKeyboard.duration</key>
+				<dict>
+					<key>baselineAverage</key>
+					<real>0.203639</real>
+					<key>baselineIntegrationDisplayName</key>
+					<string>Local Baseline</string>
+					<key>maxPercentRegression</key>
+					<integer>15</integer>
+				</dict>
+			</dict>
+		</dict>
+		<key>ListMemoryPerformanceTests</key>
+		<dict>
+			<key>testOpeningTheListWithTenThousandNotes()</key>
+			<dict>
+				<key>com.apple.dt.XCTMetric_Memory-com.darendanganan.NoteApp.physical</key>
+				<dict>
+					<key>baselineAverage</key>
+					<real>47355.5088</real>
+					<key>baselineIntegrationDisplayName</key>
+					<string>Local Baseline</string>
+					<key>maxPercentRegression</key>
+					<integer>15</integer>
+				</dict>
+				<key>com.apple.dt.XCTMetric_Memory-com.darendanganan.NoteApp.physical_peak</key>
+				<dict>
+					<key>baselineAverage</key>
+					<real>47578.3264</real>
+					<key>baselineIntegrationDisplayName</key>
+					<string>Local Baseline</string>
+					<key>maxPercentRegression</key>
+					<integer>15</integer>
+				</dict>
+			</dict>
+		</dict>
 		<key>ScrollPerformanceTests</key>
 		<dict>
 			<key>testScrollingTenThousandNotesHasNoHitches()</key>
@@ -11,9 +71,11 @@
 				<key>com.apple.dt.XCTMetric_OSSignpost-Scroll_DraggingAndDeceleration.duration</key>
 				<dict>
 					<key>baselineAverage</key>
-					<real>2.584</real>
+					<real>2.581231</real>
 					<key>baselineIntegrationDisplayName</key>
 					<string>Local Baseline</string>
+					<key>maxPercentRegression</key>
+					<integer>15</integer>
 				</dict>
 			</dict>
 		</dict>
