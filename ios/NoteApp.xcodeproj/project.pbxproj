@@ -17,6 +17,9 @@
 		AA0000000000000000000108 /* MarkdownFiles in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000308 /* MarkdownFiles */; };
 		AA0000000000000000000109 /* Dictation in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000309 /* Dictation */; };
 		AA0000000000000000000110 /* Sync in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000310 /* Sync */; };
+		AA0000000000000000000111 /* MarkdownStyling in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000311 /* MarkdownStyling */; };
+		AA0000000000000000000112 /* MarkdownTables in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000312 /* MarkdownTables */; };
+		AA0000000000000000000211 /* MarkdownTables in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000003311 /* MarkdownTables */; };
 		AA0000000000000000000201 /* NoteCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000003301 /* NoteCore */; };
 		AA0000000000000000000204 /* NoteCoreTestSupport in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000003304 /* NoteCoreTestSupport */; };
 		AA0000000000000000000202 /* NoteEditor in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000003302 /* NoteEditor */; };
@@ -25,6 +28,7 @@
 		AA0000000000000000000207 /* Search in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000003307 /* Search */; };
 		AA0000000000000000000208 /* MarkdownFiles in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000003308 /* MarkdownFiles */; };
 		AA0000000000000000000209 /* Dictation in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000003309 /* Dictation */; };
+		AA0000000000000000000210 /* MarkdownStyling in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000003310 /* MarkdownStyling */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -87,6 +91,8 @@
 				AA0000000000000000000207 /* Search in Frameworks */,
 				AA0000000000000000000208 /* MarkdownFiles in Frameworks */,
 				AA0000000000000000000209 /* Dictation in Frameworks */,
+				AA0000000000000000000210 /* MarkdownStyling in Frameworks */,
+				AA0000000000000000000211 /* MarkdownTables in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -106,6 +112,8 @@
 				AA0000000000000000000103 /* NotesList in Frameworks */,
 				AA0000000000000000000104 /* NoteCoreTestSupport in Frameworks */,
 				AA0000000000000000000110 /* Sync in Frameworks */,
+				AA0000000000000000000111 /* MarkdownStyling in Frameworks */,
+				AA0000000000000000000112 /* MarkdownTables in Frameworks */,
 				AA0000000000000000000109 /* Dictation in Frameworks */,
 				AA0000000000000000000108 /* MarkdownFiles in Frameworks */,
 				AA0000000000000000000107 /* Search in Frameworks */,
@@ -174,6 +182,8 @@
 				AA0000000000000000003307 /* Search */,
 				AA0000000000000000003308 /* MarkdownFiles */,
 				AA0000000000000000003309 /* Dictation */,
+				AA0000000000000000003310 /* MarkdownStyling */,
+				AA0000000000000000003311 /* MarkdownTables */,
 			);
 			productName = FeaturePerformanceTests;
 			productReference = AA0000000000000000000604 /* FeaturePerformanceTests.xctest */;
@@ -229,6 +239,8 @@
 				AA0000000000000000000308 /* MarkdownFiles */,
 				AA0000000000000000000309 /* Dictation */,
 				AA0000000000000000000310 /* Sync */,
+				AA0000000000000000000311 /* MarkdownStyling */,
+				AA0000000000000000000312 /* MarkdownTables */,
 			);
 			productName = NoteApp;
 			productReference = AA0000000000000000000601 /* NoteApp.app */;
@@ -302,6 +314,8 @@
 				AA0000000000000000001308 /* XCLocalSwiftPackageReference "Packages/MarkdownFiles" */,
 				AA0000000000000000001309 /* XCLocalSwiftPackageReference "Packages/Dictation" */,
 				AA0000000000000000001310 /* XCLocalSwiftPackageReference "Packages/Sync" */,
+				AA0000000000000000001311 /* XCLocalSwiftPackageReference "Packages/MarkdownStyling" */,
+				AA0000000000000000001312 /* XCLocalSwiftPackageReference "Packages/MarkdownTables" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AA0000000000000000000902 /* Products */;
@@ -644,6 +658,14 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/Sync;
 		};
+		AA0000000000000000001311 /* XCLocalSwiftPackageReference "Packages/MarkdownStyling" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MarkdownStyling;
+		};
+		AA0000000000000000001312 /* XCLocalSwiftPackageReference "Packages/MarkdownTables" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MarkdownTables;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -718,6 +740,22 @@
 		AA0000000000000000000310 /* Sync */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Sync;
+		};
+		AA0000000000000000000311 /* MarkdownStyling */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MarkdownStyling;
+		};
+		AA0000000000000000003310 /* MarkdownStyling */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MarkdownStyling;
+		};
+		AA0000000000000000000312 /* MarkdownTables */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MarkdownTables;
+		};
+		AA0000000000000000003311 /* MarkdownTables */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MarkdownTables;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -27,7 +27,8 @@ The single source of truth for what the app does, what state each feature is in,
 | F07 | iCloud sync | Sync | Blocked | F00, F05 |
 | F08 | Markdown import | MarkdownFiles | Done | F00, F05 |
 | F09 | Markdown export | MarkdownFiles | Done | F00, F05 |
-| F10 | Live Markdown styling while editing | MarkdownStyling | Planned (awaiting approval) | F01, F03 |
+| F10 | Live Markdown styling while editing | MarkdownStyling | Done | F01, F03 |
+| F11 | Tables, Apple Notes style | MarkdownTables | Done | F03, F10 |
 
 Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F08 → F04 → F07
 
@@ -125,7 +126,7 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 
 
 **Performance** (`PerformanceTests`):
-- [x] Hashtag parsing on a 10,000-word note doesn't delay typing (device budget: 16 ms per edit) · `testHashtagParsingOnATenThousandWordNote()`: about 30 ms per parse on the simulator, over the 16 ms device budget. It runs after the debounced save on the background saver, so typing never waits on it; making the parser faster is still open
+- [x] Hashtag parsing on a 10,000-word note stays within one frame (device budget: 16 ms per edit) · `testHashtagParsingOnATenThousandWordNote()`: about 4.2 ms per parse on the simulator (was about 30 ms before the single-pass rewrite on 2026-12-21). Behavior is locked by `hashtagsJoinedToAWordOrEntityAreNotTags()`, `hashtagsMayContainDigitsDashesAndUnderscoresButNeedALetter()`, `punctuationAroundAHashtagIsNotPartOfIt()`, `aHashtagRightAfterAnotherIsNotATag()`, `repeatedHashtagsAreListedOnceInFirstSeenOrder()`, `anUnclosedCodeFenceHidesTheRestOfTheNote()`, `hashtagsWithAccentsOrNonLatinLettersAreTags()`, `hashtagsOnEveryLineAreFound()`
 
 ## F06 — Search
 **Status:** Done · **Depends on:** F02, F05
@@ -146,7 +147,7 @@ Suggested build order: F00 → F01 → F02 → F05 → F03 → F06 → F09 → F
 
 
 ## F07 — iCloud sync
-**Status:** Blocked · **Depends on:** F00, F05
+**Status:** Blocked (real iCloud testing skipped by Daren's decision: it needs the paid Apple Developer Program) · **Depends on:** F00, F05
 **Module:** `Sync`  
 **Unit test suite:** `SyncConfigurationTests` · **Key types:** `ModelContainerFactory`
 
@@ -197,25 +198,65 @@ Without the flag the app uses a local store and shows a dismissible notice that 
 
 
 ## F10 — Live Markdown styling while editing
-**Status:** Planned (awaiting Daren's approval) · **Depends on:** F01, F03
-**Module:** `MarkdownStyling` (new). It turns note text into style spans; `NoteEditor` applies spans it is given and never imports this module. The span type lives in `NoteCore`, and the app target wires the two together.
-**Unit test suite:** `MarkdownStylerTests` · **UI test:** `LiveStylingUITests` · **Key types:** `MarkdownStyler`, `StyleSpan`
+**Status:** Done · **Depends on:** F01, F03
+**Module:** `MarkdownStyling` (new). It turns note text plus the cursor position into style spans; `NoteEditor` applies spans it is given and never imports this module. The span type lives in `NoteCore`, and the app target wires the two together.
+**Unit test suites:** `MarkdownStylerTests` (15), `MarkdownStyleApplierTests` in NoteEditor (4: `applyingStylesNeverChangesTheText()`, `headingIsBoldAndLargerThanBody()`, `hiddenMarkersAreMarkedHiddenAndVisibleMarkersAreDimmed()`, `restylingClearsStylesThatNoLongerApply()`) · **UI test:** `LiveStylingUITests` · **Key types:** `MarkdownStyler`, `StyleSpan`
 
-The editor keeps the plain Markdown text (so autosave, export and round trips don't change) and draws it styled as you type. Markdown markers such as `#`, `**` and `- [ ]` stay visible but dimmed, so the cursor never jumps over hidden characters.
+The note stays plain Markdown underneath, so autosave, export and round trips don't change. The editor draws it styled as you type. Formatting markers (`#`, `**`, `*`, `` ` ``, ```` ``` ````, `>`, and the brackets and URL of a link) are hidden on every line except the one you're editing, where they show dimmed so you can change them. List and checkbox markers (`-`, `1.`, `- [ ]`) always stay visible, tinted, because they are part of what the line says.
 
-- [ ] Headings `#` to `######` are drawn bold and larger, with the size by level · `headingsAreBoldAndSizedByLevel()`
-- [ ] `**bold**`, `*italic*` and `***both***` are drawn bold, italic or both · `boldAndItalicAreStyled()`, `boldItalicUsesBothTraits()`
-- [ ] `` `inline code` `` and fenced code blocks use a monospaced font with a tinted background, and nothing inside them is styled as Markdown · `inlineCodeIsMonospaced()`, `fencedCodeBlockIsMonospacedAndNotStyledInside()`
-- [ ] Bullet, numbered and checkbox markers are tinted; a checked `- [x]` item is drawn struck through and dimmed · `listMarkersAreTinted()`, `checkedItemsAreStruckThrough()`
-- [ ] `> quote` lines are drawn italic with a tinted bar colour · `quotesAreItalicAndTinted()`
-- [ ] `[text](url)` shows the text in the link colour and the URL dimmed · `linkTextIsTintedAndURLDimmed()`
-- [ ] `#tags` are drawn in the accent colour · `hashtagsAreTinted()`
-- [ ] Markdown markers are dimmed but stay visible · `markersAreDimmedNotHidden()`
-- [ ] Styling never changes the text, the cursor or the selection while typing · `stylingKeepsTextUnchanged()` (unit), `testTypingInAStyledNoteKeepsTheCursor()` (UI)
-- [ ] Styling shows as soon as a note opens and updates on every keystroke · `testHeadingAndBoldAreStyledWhileTyping()` (UI, with a screenshot)
+- [x] Headings `#` to `######` are drawn bold and larger, with the size by level · `headingsAreBoldAndSizedByLevel()`
+- [x] `**bold**`, `*italic*` and `***both***` are drawn bold, italic or both · `boldAndItalicAreStyled()`, `boldItalicUsesBothTraits()`
+- [x] `` `inline code` `` and fenced code blocks use a monospaced font with a tinted background, and nothing inside them is styled as Markdown · `inlineCodeIsMonospaced()`, `fencedCodeBlockIsMonospacedAndNotStyledInside()`
+- [x] Bullet, numbered and checkbox markers are tinted; a checked `- [x]` item is drawn struck through and dimmed · `listMarkersAreTintedAndAlwaysVisible()`, `checkedItemsAreStruckThrough()`
+- [x] `> quote` lines are drawn italic and tinted · `quotesAreItalicAndTinted()`
+- [x] `[text](url)` shows only the text, in the link colour · `linkShowsOnlyItsTextInTheLinkColour()`
+- [x] `#tags` are drawn in the accent colour · `hashtagsAreTinted()`
+- [x] Formatting markers are hidden on lines without the cursor · `markersAreHiddenAwayFromTheCursor()`
+- [x] On the line with the cursor (or every line a selection touches), markers show dimmed · `markersShowDimmedOnTheCursorLine()`, `selectionRevealsMarkersOnEveryLineItTouches()`
+- [x] Moving the cursor to another line reveals that line's markers and hides the previous line's · `movingTheCursorMovesWhichMarkersShow()`
+- [x] Styling never changes the text, the cursor or the selection · `stylingKeepsTextUnchanged()` (unit), `testTypingInAStyledNoteKeepsTheCursor()` (UI)
+- [x] Styling shows as soon as a note opens and updates on every keystroke · `testHeadingAndBoldAreStyledWhileTyping()` (UI, with screenshots of a hidden and a revealed line)
+
+### Checkboxes (added 2026-12-21, approved by Daren)
+On lines away from the cursor, `- [ ]` is drawn as an empty circle and `- [x]` / `- [X]` as a filled checkmark. Tapping the icon toggles it in the text without moving the cursor or opening the keyboard. On the line being edited, the raw `- [ ]` shows, like other markers.
+
+- [x] Checkbox markers away from the cursor line are drawn as checkboxes, checked or not · `checkboxesAwayFromTheCursorAreDrawnAsCheckboxes()`, `checkboxOnTheCursorLineStaysRawText()`
+- [x] Tapping toggles `[ ]` to `[x]` and back, keeping the rest of the text and the cursor · `togglingAnUncheckedBoxChecksIt()`, `togglingACheckedBoxUnchecksIt()`, `togglingKeepsTheSelection()`, `togglingOutsideACheckboxDoesNothing()`
+- [x] The editor draws the icons and a tap on one toggles it · `checkboxesAreMarkedForDrawingWithTheirTextHidden()` (unit), `testTappingACheckboxTogglesIt()` (UI, with screenshots)
 
 **Performance** (`PerformanceTests`):
-- [ ] Restyling a 10,000-word note after a keystroke stays within baseline (device budget: 16 ms, one frame) · `testRestylingATenThousandWordNote()`
+- [x] Restyling a 10,000-word note after a keystroke stays within baseline (device budget: 16 ms, one frame) · `testRestylingATenThousandWordNote()`: 20 restyles in about 7.7 ms (about 0.4 ms each) on the simulator
+
+
+## F11 — Tables, Apple Notes style
+**Status:** Done · **Depends on:** F03, F10
+**Module:** `MarkdownTables` (new): parses and edits Markdown tables as a grid model. `NoteEditor` shows a grid view in place of the table's text and reports cell edits; it never imports this module. The app target wires them.
+**Unit test suite:** `MarkdownTableTests` · **UI test:** `TablesUITests` · **Key types:** `MarkdownTable`, `TableEdit`
+
+A table always looks like a real table: a grid with borders and a bold header row, never the raw `|` text, including on the line being edited. You edit it by tapping a cell. The note still saves it as a standard Markdown table (`| a | b |` with a `|---|---|` row), so export, import and search keep working.
+
+Model and Markdown (unit tests):
+- [x] A Markdown table is read into rows and columns; the divider row marks the header · `readsAHeaderAndBodyRows()`
+- [x] Rows with missing or extra cells are padded or kept, never dropped · `raggedRowsKeepEveryCell()`
+- [x] `\|` in a cell is a literal pipe, and is written back escaped · `escapedPipesStayInTheirCell()`
+- [x] Editing a cell rewrites only that table's text, keeping the rest of the note unchanged · `editingACellRewritesOnlyThatTable()`
+- [x] Adding or deleting a row or column rewrites the table · `addingARowAppendsEmptyCells()`, `addingAColumnAfterInsertsIt()`, `deletingARowRemovesIt()`, `deletingAColumnRemovesIt()`
+- [x] Deleting the last body row and column removes the table · `deletingEverythingRemovesTheTable()`
+- [x] A table imported from a `.md` file and left unedited exports with exactly the same text · `untouchedTablesRoundTripExactly()`
+- [x] The Table toolbar button inserts a 2 by 2 table with an empty header, on its own lines · `tableButtonInsertsATwoByTwoTable()`
+- [x] Lines with pipes that aren't a table (no divider row) stay plain text, and tables inside code blocks are ignored · `pipesWithoutADividerAreNotATable()`, `tablesInsideCodeBlocksAreIgnored()`
+
+Editor (UI tests, with screenshots):
+- [x] A table shows as a grid with borders and a bold header · `testATableIsDrawnAsAGrid()`, plus editor unit tests `tableLinesAreHiddenAndSizedToTheGridRows()` and `textAfterATableStartsBelowTheGrid()`
+- [x] Tapping a cell edits it in place; Return moves to the next cell · `testTappingACellEditsItInPlace()`
+- [x] A cell's menu adds or deletes a row or a column · `testAddingAndDeletingRowsAndColumns()`
+- [x] Wide tables scroll sideways inside the note · `testWideTablesScrollSideways()`
+- [x] Text before and after a table edits normally, and the cursor moves past the table · `testTextAroundATableEditsNormally()`
+
+**Performance:**
+- [x] Parsing and redrawing a 50-row table after a cell edit stays within baseline (device budget: 16 ms) · `testEditingACellInAFiftyRowTable()`: 20 edits plus re-reading the table in a 10,000-word note in about 130 ms (about 6.5 ms each) on the simulator
+
+**Known limits (v1):** cell text stays on one line (a long cell scrolls inside itself, and columns are capped at 220 pt wide); while you're typing in a cell, the keyboard has no Markdown toolbar.
 
 ---
 
@@ -248,3 +289,12 @@ The editor keeps the plain Markdown text (so autosave, export and round trips do
 - 2026-12-21 — Brought in the project's Performance checklist (device budgets, 15% simulator baseline rule) for F01–F06, F08, F09 and proposed the performance rework. No status changes.
 - 2026-12-21 — Performance rework: all performance tests moved to the PerformanceTests plan (Release, debugger detached) with startup signposts and 15% baselines. No status changes.
 - 2026-12-21 — Added F10 Live Markdown styling while editing, Planned, waiting for Daren's approval.
+- 2026-12-21 — F10 approved by Daren with markers hidden except on the line being edited → In progress.
+- 2026-12-21 — F10 Live Markdown styling → Done (full suite passed: 120 unit tests, 13 UI tests).
+- 2026-12-21 — Daren decided not to test iCloud sync against a real iCloud account (it needs the paid Apple Developer Program). F07 stays Blocked; it is covered only by tests using in-memory stores.
+- 2026-12-21 — F05 performance: hashtag parsing rewritten as a single pass, about 30 ms → 4.2 ms on a 10,000-word note, now within the 16 ms budget. No status change.
+- 2026-12-21 — F10 scope extended with real, tappable checkboxes (approved by Daren) → In progress.
+- 2026-12-21 — F10 with tappable checkboxes → Done (full suite passed: 135 unit tests, 14 UI tests).
+- 2026-12-21 — Added F11 Tables, Apple Notes style, Planned, waiting for Daren's approval.
+- 2026-12-21 — F11 approved by Daren → In progress.
+- 2026-12-21 — F11 Tables → Done (full suite passed: 150 unit tests, 19 UI tests).

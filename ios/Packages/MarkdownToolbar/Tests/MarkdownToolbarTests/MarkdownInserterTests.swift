@@ -20,8 +20,9 @@ private func marked(_ state: TextEditState) -> String {
 }
 
 @Suite struct MarkdownInserterTests {
-    @Test func toolbarOffersAllNineElements() {
-        #expect(MarkdownElement.allCases == [.heading, .bold, .italic, .bulletList, .numberedList, .checkbox, .quote, .code, .link])
+    @Test func toolbarOffersAllTenElements() {
+        #expect(MarkdownElement.allCases == [.heading, .bold, .italic, .bulletList, .numberedList, .checkbox, .quote, .code, .link, .table])
+        #expect(MarkdownElement.table.title == "Table")
     }
 
     @Test(arguments: [
